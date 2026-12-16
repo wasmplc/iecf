@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""the first user's programs through the reference compiler and through iecf (survey/README.md).
+"""The first user's programs through the reference compiler and through iecf (survey/README.md).
 
-    survey.py capture FIRST_USER_DIR REFERENCE_DIR WORK   run the first user's toolchain tests
+    survey.py capture TOOLCHAIN_DIR MATIEC_DIR_VARIABLE REFERENCE_DIR WORK
+                                                   run the first user's toolchain tests
                                                    with a stand-in iec2c that
                                                    keeps each program it is fed
     survey.py run REFERENCE_DIR WORK               build each with both, run
@@ -28,7 +29,7 @@ exec "{reference}/iec2c" "$@"
 """
 
 
-def capture(first_user: Path, reference: Path, work: Path) -> None:
+def capture(toolchain: Path, matiec_dir_variable: str, reference: Path, work: Path) -> None:
     shim, captured = work / "reference", work / "captured"
     for d in (shim, captured):
         shutil.rmtree(d, ignore_errors=True)
@@ -36,8 +37,8 @@ def capture(first_user: Path, reference: Path, work: Path) -> None:
     (shim / "lib").symlink_to(reference / "lib")
     (shim / "iec2c").write_text(SHIM.format(captured=captured, reference=reference))
     (shim / "iec2c").chmod(0o755)
-    env = dict(os.environ, FIRST_USER_MATIEC_DIR=str(shim))
-    subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=first_user / "toolchain", env=env)
+    env = dict(os.environ, **{matiec_dir_variable: str(shim)})
+    subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=toolchain, env=env)
     print(f"{len(list(captured.glob('*.st')))} programs in {captured}")
 
 
@@ -93,8 +94,9 @@ def run(reference: Path, work: Path) -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1:2]
-    if cmd == ["capture"] and len(sys.argv) == 5:
-        capture(*(Path(a).resolve() for a in sys.argv[2:]))
+    if cmd == ["capture"] and len(sys.argv) == 6:
+        toolchain, variable, reference, work = sys.argv[2:]
+        capture(Path(toolchain).resolve(), variable, Path(reference).resolve(), Path(work).resolve())
     elif cmd == ["run"] and len(sys.argv) == 4:
         run(*(Path(a).resolve() for a in sys.argv[2:]))
     else:

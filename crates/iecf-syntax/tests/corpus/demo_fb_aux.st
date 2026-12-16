@@ -1,5 +1,5 @@
 (* demo_fb_aux.st - exercises the aux region (spec/abi.md §5a,
- * the first user's toolchain): a real TON timer's public interface members
+ * in the first user's toolchain): a real TON timer's public interface members
  * (IN/PT/Q/ET) and a plain top-level PROGRAM-local variable, both
  * non-located and non-retained, so neither the process image nor the
  * retain region would expose them without the aux bridge.

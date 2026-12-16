@@ -43,7 +43,7 @@ jobs:
           done; done
       - name: wasm32, freestanding and run
         run: |
-          # The zig the first user builds every module with (its toolchain/wasm_cc.py).
+          # The zig iecf's first user builds every module with (its toolchain/wasm_cc.py).
           pip install ziglang==0.17.1
           for t in image arith strings dates sfc refs; do
             python -m ziglang cc --target=wasm32-freestanding -std=c99 -pedantic -Wall -Wextra -Werror \
@@ -98,7 +98,7 @@ jobs:
           CC="$RUNNER_TEMP/ccbits" cargo run -p iecf-harness -- iecf
       - name: iecf's C against the traces under zig cc, C99 and C23
         run: |
-          # The zig the first user builds every module with (its toolchain/wasm_cc.py),
+          # The zig iecf's first user builds every module with (its toolchain/wasm_cc.py),
           # here for the host, so the harness can run what it builds. The
           # -Wno: clang's driver warns of the host's GCC installations, a
           # warning about the machine that the strict build's -Werror would

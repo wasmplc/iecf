@@ -285,7 +285,7 @@ So:
    the direct address: `%IX0.0` is all a compiler sees. Which card, bus
    or pin it is belongs to the runtime, as do the fieldbus device
    descriptions (PROFINET GSDML, EtherCAT ESI, IO-Link IODD). The first user's
-   `io_map.json` is one such mapping, and stays in the first user.
+   `io_map.json` is one such mapping, and stays with the first user.
 4. **IEC 61131-10 (2019), the PLCopen XML exchange format**, is the
    standard project file: POUs, data types, configurations, resources,
    tasks and global variables, its XML schema in Annex A. iecf imports
@@ -479,7 +479,7 @@ plcopen.org/standards/logic/.
    transcribed as data for implicit conversions, the standard function
    blocks of Tables 43-46, calls by Ed.3 6.6.1.4, conditions, literal
    ranges, reserved names, SFC and tasks (E0010-E0021). Silent on all 18
-   the first user example programs as the build hands them to matiec. Then
+   the first user's example programs as the build hands them to matiec. Then
    `AT %I*` with `VAR_CONFIG` (E0022-E0024, Ed.3 6.5.5.4 and 6.8.2),
    compiled 2026-11-13 (docs/c-output.md §4, §7).
    Then the `VAR_EXTERNAL` extension behind `--extension

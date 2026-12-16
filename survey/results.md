@@ -1,6 +1,6 @@
 # The last survey
 
-2026-11-07, the first user e61378c9, iecf (every variable, array element, field and block member compared), matiec 7949c0b.
+2026-11-07, the first user at e61378c9, iecf (every variable, array element, field and block member compared), matiec 7949c0b.
 
 What does not build: **IL** (`il_div`, `il_mod`), not iecf's - Ed.4
 without IL (PROPOSAL.md §6.1).

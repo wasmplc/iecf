@@ -190,7 +190,7 @@ the first user's table of their values in their memory, too large for the one
 64 KB page the firmware gives a program (the first user's glue, not iecf's C).
 
 After this round - 1cffdd3, 793c3f2, 3530450 and ae4e3c2 in iecf, and in
-the first user its `wamrc` flags (64-bit multiplication and shifts inline), its
+the first user: its `wamrc` flags (64-bit multiplication and shifts inline), its
 float functions with `IECF_REAL_FLOAT_MATH`, and its glue finding each
 value by iecf's constants with a table of types rather than of values -
 the same board, both compilers through the first user's toolchain as it is now
@@ -315,7 +315,7 @@ address against the memory's size; with those tests off (a measurement
 only - they are the sandbox) `sort` ran 3.24 -> 1.63 ms and `sfc` 1.64 ->
 0.98. For a memory the module cannot grow the first user's `wamrc` now tests
 against constant bounds, which a large function no longer keeps on its
-stack and reloads (the first user 47e9dc65, its spec/aot-xtensa.md §2.3). The
+stack and reloads (the first user's commit 47e9dc65, its spec/aot-xtensa.md §2.3). The
 same board and programs, both compilers through that `wamrc`, iecf at
 ac1b8c6, ms a scan:
 

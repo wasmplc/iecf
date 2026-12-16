@@ -8,6 +8,10 @@
 //!   integer leaves it (stmt.rs).
 //! - ENO is FALSE when the function's own operation raised a flag; a
 //!   flag raised by an argument is not the function's.
+//! - With ENO connected, a division by zero in the function's own
+//!   operation is such a flag: the result is 0, ENO FALSE, the task goes
+//!   on. Without ENO it faults (decided 2026-12-16, florin, as PLCnext
+//!   and the Siemens S7-1200/1500 F-CPU do).
 //!
 //! The call is written before its statement, through the statement's
 //! buffers (stmt.rs, `declare_buffers`): EN computed, then - if it is
@@ -194,6 +198,12 @@ impl Gen<'_> {
         self.eno_used = false;
         self.want_eno = if eno.is_some() { Some(body_eno.clone()) } else { None };
         self.split_ok = !string;
+        // With ENO connected, a division by zero in the call's own
+        // operation clears ENO and gives 0, the task going on; without,
+        // it faults (decided 2026-12-16, florin, as PLCnext and the
+        // Siemens S7-1200/1500 F-CPU do). The arguments are computed
+        // above: a division by zero there is theirs, and faults.
+        let div_was = std::mem::replace(&mut self.div_by_zero_flags, eno.is_some());
         let call = if string {
             self.string_of_call(e, &rest, scope)
         } else {
@@ -202,6 +212,7 @@ impl Gen<'_> {
                 _ => self.not_yet(e.span, "this call"),
             }
         };
+        self.div_by_zero_flags = div_was;
         for s in added {
             self.subst.remove(&s);
         }

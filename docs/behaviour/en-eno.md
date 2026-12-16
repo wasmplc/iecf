@@ -19,7 +19,13 @@ implementer; iecf decided, 2026-11-07
   argument's, not the function's, and leaves ENO TRUE. The flag still
   reaches `ctx->flag` as any flag does. This is Ed.3's rule 3, and what
   Siemens does.
-- Otherwise ENO is TRUE. A fault stops the task, as without ENO.
+- **A division by zero in the function's own operation is such a flag
+  when ENO is connected**: the result is 0 (`T#0s` for a duration), ENO
+  is FALSE and the task goes on, `DIVISION_BY_ZERO` reaching `ctx->flag`.
+  Without ENO it is a fault and stops the task, as `/` always does. This
+  is what PLCnext and the Siemens S7-1200/1500 F-CPU do (decided
+  2026-12-16).
+- Otherwise ENO is TRUE. Any other fault stops the task, as without ENO.
 
 <!-- checked -->
 | Expression | Type | Result | Flag | Note |
@@ -27,7 +33,11 @@ implementer; iecf decided, 2026-11-07
 | `DIV(EN := TRUE, IN1 := INT#7, IN2 := INT#2, ENO => eno)` | `INT` | `3, ENO TRUE` | — | |
 | `DIV(EN := FALSE, IN1 := INT#7, IN2 := INT#2, ENO => eno)` | `INT` | `unchanged, ENO FALSE` | — | the assignment is left undone |
 | `DIV(EN := FALSE, IN1 := INT#7, IN2 := INT#0, ENO => eno)` | `INT` | `unchanged, ENO FALSE` | — | not called: no fault |
-| `DIV(EN := TRUE, IN1 := DINT#7, IN2 := DINT#0, ENO => eno)` | `DINT` | — | `fault DIVISION_BY_ZERO` | a fault still stops the task |
+| `DIV(EN := TRUE, IN1 := DINT#7, IN2 := DINT#0, ENO => eno)` | `DINT` | `0, ENO FALSE` | `flag DIVISION_BY_ZERO` | ENO connected: the task goes on |
+| `DIV(IN1 := REAL#7.0, IN2 := REAL#0.0, ENO => eno)` | `REAL` | `0.0, ENO FALSE` | `flag DIVISION_BY_ZERO` | |
+| `DIV(IN1 := T#1s, IN2 := DINT#0, ENO => eno)` | `TIME` | `T#0s, ENO FALSE` | `flag DIVISION_BY_ZERO` | |
+| `DIV(EN := TRUE, IN1 := DINT#7, IN2 := DINT#0)` | `DINT` | — | `fault DIVISION_BY_ZERO` | without ENO, a fault stops the task |
+| `DIV(IN1 := DINT#7, IN2 := DINT#7 / DINT#0, ENO => eno)` | `DINT` | — | `fault DIVISION_BY_ZERO` | the argument's division, not DIV's |
 | `ADD(IN1 := INT#32767, IN2 := INT#1, ENO => eno)` | `INT` | `-32768, ENO FALSE` | `flag OVERFLOW` | its own overflow |
 | `ADD(IN1 := INT#32767 + INT#1, IN2 := INT#1, ENO => eno)` | `INT` | `-32767, ENO TRUE` | `flag OVERFLOW` | the argument's overflow, not ADD's |
 | `ADD(IN1 := INT#1, IN2 := INT#1, NOT ENO => eno)` | `INT` | `2, ENO FALSE` | — | ENO negated |

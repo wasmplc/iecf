@@ -16,7 +16,6 @@ use iecf_sema::types::Elem;
 use iecf_syntax::ast::{Arg, BinaryOp, Expr, ExprKind};
 
 const FLAG: &str = "&ctx->flag";
-const FAULT: &str = "&ctx->fault";
 
 pub(crate) fn is_date(e: Elem) -> bool {
     matches!(e, Elem::Date | Elem::Tod | Elem::Dt | Elem::Ldate | Elem::Ltod | Elem::Ldt)
@@ -341,8 +340,8 @@ impl Gen<'_> {
         if nt.is_real() {
             let f = self.value_as(n, Elem::Lreal, scope)?;
             let v = if div {
-                self.may_fault = true;
-                format!("iecf_div_LREAL({FAULT}, {FLAG}, (double)({x}), {f})")
+                let z = self.div_fault();
+                format!("iecf_div_LREAL({z}, {FLAG}, (double)({x}), {f})")
             } else {
                 format!("((double)({x}) * ({f}))")
             };
@@ -359,8 +358,8 @@ impl Gen<'_> {
             self.value_as(n, Elem::Lint, scope)?
         };
         let v = if div {
-            self.may_fault = true;
-            format!("iecf_div_LINT({FAULT}, {FLAG}, (int64_t)({x}), {f})")
+            let z = self.div_fault();
+            format!("iecf_div_LINT({z}, {FLAG}, (int64_t)({x}), {f})")
         } else {
             format!("iecf_mul_LINT({FLAG}, (int64_t)({x}), {f})")
         };

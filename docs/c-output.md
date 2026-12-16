@@ -643,7 +643,9 @@ A fault is an error the program meets while running: Ed.3 calls division
 by zero and overflow errors and leaves their handling to the implementer
 (PROPOSAL.md §6.3). iecf's handling: division by zero, and the errors no
 value can carry on from, stop the task where it is; an overflow carries
-on, wrapped, and is flagged.
+on, wrapped, and is flagged. A division by zero in the own operation of
+a call with ENO connected is flagged instead, the call giving 0 and ENO
+FALSE (docs/behaviour/en-eno.md, decided 2026-12-16).
 
 - The generated code checks before every operation that could go wrong,
   and on a fault records it in the context and returns, from every

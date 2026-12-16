@@ -57,7 +57,7 @@ on, iecf accepts nothing the standard does not define
 | 26 – Conversion of date and time types | all | |
 | 27 – Conversion of character types | 1–8 | |
 | 28 – Numerical functions | 1–12 | From the target's `<math.h>` or the platform's own |
-| 29 – Arithmetic functions | 1–7 | An overflow wraps and is flagged, a division by zero faults ([Results, flags and faults](behaviour/overview.md)) |
+| 29 – Arithmetic functions | 1–7 | An overflow wraps and is flagged, a division by zero faults - with ENO connected, 0 and ENO FALSE ([Results, flags and faults](behaviour/overview.md)) |
 | 30 – Bit shift functions | 1–4 | |
 | 31 – Bitwise Boolean functions | 1–4 | |
 | 32 – Selection functions | 1–6 | SEL, MUX and MOVE of user-defined types too (footnote d) |

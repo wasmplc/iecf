@@ -77,7 +77,9 @@ bit string: it has no sign. Write `0 - b`, or convert first.
 Integer division goes toward zero, as C's and every vendor's does. MOD
 gives the remainder of that division, with the sign of the dividend
 (Ed.3 Table 29: `IN1 - (IN1 / IN2) * IN2`). Division by zero is a
-**fault**: no vendor agrees on a value to go on with. MOD by zero is 0,
+**fault**: no vendor agrees on a value to go on with - but DIV called
+with ENO connected gives 0 and ENO FALSE, the task going on
+([EN and ENO](en-eno.md)). MOD by zero is 0,
 as Ed.3 Table 29, note e, has it.
 
 <!-- checked -->

@@ -41,7 +41,7 @@ a FOR does not run, a WHILE or REPEAT ends ([Conversions](conversions.md)).
 
 | Code | Name | Kind | When |
 |---|---|---|---|
-| 1 | `DIVISION_BY_ZERO` | fault | an integer, real or duration divided by zero |
+| 1 | `DIVISION_BY_ZERO` | fault | an integer, real or duration divided by zero; a flag in DIV called with ENO connected ([EN and ENO](en-eno.md)) |
 | 2 | `OVERFLOW` | flag | an integer, TIME, DATE or DT result outside its type, wrapped; an infinite real |
 | 3 | `INDEX` | fault | an array index outside its bounds |
 | 4 | `CONVERSION` | flag | a conversion to a type that cannot hold the value; text that is no literal of the type; a subrange store outside its bounds |

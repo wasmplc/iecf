@@ -1909,6 +1909,19 @@ impl Gen<'_> {
         })
     }
 
+    /// Where a division records a division by zero: the fault, which stops
+    /// the task, or - in the own operation of a call with ENO connected -
+    /// the flag, which clears ENO (enable.rs). The division returns 0.
+    pub(crate) fn div_fault(&mut self) -> &'static str {
+        if self.div_by_zero_flags {
+            self.may_flag = true;
+            FLAG
+        } else {
+            self.may_fault = true;
+            FAULT
+        }
+    }
+
     /// `x op y`, both already C of type `t`.
     fn arith(&mut self, at: Span, op: BinaryOp, t: Elem, x: String, y: String) -> R<String> {
         use BinaryOp::*;
@@ -1924,8 +1937,8 @@ impl Gen<'_> {
                 Sub => format!("iecf_sub_{n}({FLAG}, {x}, {y})"),
                 Mul => format!("iecf_mul_{n}({FLAG}, {x}, {y})"),
                 Div => {
-                    self.may_fault = true;
-                    format!("iecf_div_{n}({FAULT}, {FLAG}, {x}, {y})")
+                    let f = self.div_fault();
+                    format!("iecf_div_{n}({f}, {FLAG}, {x}, {y})")
                 }
                 _ => return self.not_yet(at, format!("this operator on {n}")),
             });
@@ -1957,13 +1970,13 @@ impl Gen<'_> {
                 format!("iecf_{f}_{n}({FLAG}, {x}, {y})")
             }
             Div if t.is_signed_int() => {
-                self.may_fault = true;
+                let f = self.div_fault();
                 self.may_flag = true;
-                format!("iecf_div_{n}({FAULT}, {FLAG}, {x}, {y})")
+                format!("iecf_div_{n}({f}, {FLAG}, {x}, {y})")
             }
             Div if t.is_int() => {
-                self.may_fault = true;
-                format!("iecf_div_{n}({FAULT}, {x}, {y})")
+                let f = self.div_fault();
+                format!("iecf_div_{n}({f}, {x}, {y})")
             }
             Mod if t.is_int() => format!("iecf_mod_{n}({x}, {y})"),
             _ => return self.not_yet(at, format!("this operator on {n}")),

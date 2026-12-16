@@ -474,6 +474,9 @@ pub(crate) struct Gen<'a> {
     /// the outermost user call (enable.rs), and whether one took it.
     pub(crate) want_eno: Option<String>,
     pub(crate) eno_used: bool,
+    /// A division by zero is flagged, not a fault: while a call with ENO
+    /// connected writes its own operation (enable.rs, decided 2026-12-16).
+    pub(crate) div_by_zero_flags: bool,
     /// Each CLASS's and FUNCTION_BLOCK's variables as its body reaches
     /// them, `self->V_X`: its methods reach them so (Ed.3 6.6.5.4.3 rule 11).
     pub(crate) block_scopes: HashMap<String, Scope>,
@@ -611,6 +614,7 @@ impl<'a> Gen<'a> {
             fold_inexact: false,
             want_eno: None,
             eno_used: false,
+            div_by_zero_flags: false,
             subst: HashMap::new(),
             pre_ok: false,
             super_args: false,

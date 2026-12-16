@@ -28,7 +28,8 @@ It is built from [docs/](docs/) with [mdBook](https://rust-lang.github.io/mdBook
   [docs/dependencies.md](docs/dependencies.md).
 - **The C generator** (`iecf build`) writes portable C99
   ([docs/c-output.md](docs/c-output.md)) for the whole of the above;
-  an overflow wraps and is flagged, a division by zero faults. What it
+  an overflow wraps and is flagged, a division by zero faults (DIV
+  called with ENO connected gives 0 and ENO FALSE instead). What it
   does not compile yet is E0009.
 - **For small controllers**: the runtime header computes a REAL's
   functions in single precision where the platform defines

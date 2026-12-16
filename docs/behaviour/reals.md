@@ -10,7 +10,8 @@ between operations.
 A result too large for its type becomes an infinity and is flagged
 `OVERFLOW`; one that is not a number is flagged `NAN`. Both carry on as
 IEEE 754 has them: a later operation on them gives what IEEE 754 says.
-Division by zero — 0.0 or -0.0 — is a **fault**, as an integer's is.
+Division by zero — 0.0 or -0.0 — is a **fault**, as an integer's is,
+DIV called with ENO connected aside ([EN and ENO](en-eno.md)).
 ([Implementer choices](../dependencies.md#an-infinite-or-nan-real-is-flagged-not-a-fault-ed3-table-10-e-f))
 
 <!-- checked -->

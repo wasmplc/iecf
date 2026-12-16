@@ -763,6 +763,21 @@ another disposition of an error than ENO = FALSE (rule 3). Decided
   position outside its string): rule 3's default, and Siemens's, whose
   instructions clear ENO on such errors. A flag raised while computing
   an argument is not the function's. CODESYS's ENO only mirrors EN.
+- **A division by zero in the function's own operation, with ENO
+  connected, is such a flag** (decided 2026-12-16, florin, replacing the
+  fault of 2026-11-07): the result is 0, ENO is FALSE, the task goes on;
+  without ENO it faults. PLCnext's DIV: "A division by zero leads to a
+  runtime exception which results in calling an Event Handler and a
+  controller stop. This applies only if the ENO output is not
+  connected", the output 0 (PLCnext Engineer help, DIV / DIV_S). The
+  Siemens S7-1200/1500 F-CPU: "You can avoid a STOP of the F-CPU by
+  connecting the ENO enable output"; with it connected "If the divisor
+  (input IN2) of a DIV instruction = 0, the quotient of the division
+  (result of division at output OUT) = 0 ... The F-CPU does not go to
+  STOP mode", without it "the F-CPU goes to STOP" (STEP 7 Safety V20,
+  DIV: Divide). A standard S7-1200 gives 0 with ENO FALSE and stays in
+  RUN, ENO or not; TwinCAT stops the task, its ENO only mirroring EN;
+  CODESYS leaves it to the target. None stops with ENO connected.
 
 A function block call, decided 2026-11-08 (florin), the same way:
 

@@ -25,7 +25,8 @@ pub(crate) enum SymTy {
     Sub(Elem, i128, i128),
     Enum(String, Elem),
     Struct(String),
-    Array(Box<SymTy>, Vec<(i64, i64)>),
+    /// Its element, its bounds, and the name a TYPE gave it, if one did.
+    Array(Box<SymTy>, Vec<(i64, i64)>, Option<String>),
     /// `STRING(n)`; `true`: `WSTRING(n)`.
     Str(u32, bool),
     /// The user's FUNCTION_BLOCK, by its upper-cased name.
@@ -52,7 +53,9 @@ impl SymTy {
             },
             Kind::Enum(k, b) => SymTy::Enum(k.clone(), *b),
             Kind::Struct(k) => SymTy::Struct(k.clone()),
-            Kind::Array(e, b) => SymTy::Array(Box::new(SymTy::of(e)), b.clone()),
+            Kind::Array(e, b) => {
+                SymTy::Array(Box::new(SymTy::of(e)), b.clone(), t.named.as_deref().map(str::to_string))
+            }
             Kind::Str(n, w) => SymTy::Str(*n, *w),
             Kind::Block(k) => SymTy::Block(k.clone()),
             Kind::Std(fb) => SymTy::Std(fb.stem.clone()),
@@ -75,7 +78,7 @@ impl SymTy {
     pub(crate) fn hidden(&self) -> bool {
         match self {
             SymTy::Itf => true,
-            SymTy::Array(e, _) | SymTy::Ref(_, e) => e.hidden(),
+            SymTy::Array(e, ..) | SymTy::Ref(_, e) => e.hidden(),
             _ => false,
         }
     }
@@ -94,7 +97,8 @@ impl SymTy {
             SymTy::Enum(k, _) | SymTy::Struct(k) | SymTy::Block(k) | SymTy::Std(k) => k.clone(),
             SymTy::Ref(false, t) => format!("REF_TO {}", t.name()),
             SymTy::Ref(true, t) => format!("REFERENCE TO {}", t.name()),
-            SymTy::Array(e, b) => {
+            SymTy::Array(_, _, Some(named)) => named.clone(),
+            SymTy::Array(e, b, None) => {
                 let dims: Vec<String> = b.iter().map(|(lo, hi)| format!("{lo}..{hi}")).collect();
                 format!("ARRAY [{}] OF {}", dims.join(", "), e.name())
             }
@@ -114,7 +118,7 @@ impl SymTy {
             SymTy::Str(n, true) => format!("{}u", (*n as u64 + 1) * 2),
             SymTy::Ref(..) => "sizeof(iecf_ref_t)".into(),
             SymTy::Itf => unreachable!("an interface is left out of the table"),
-            SymTy::Array(e, b) => {
+            SymTy::Array(e, b, _) => {
                 let n: i128 = b.iter().map(|(lo, hi)| (*hi as i128) - (*lo as i128) + 1).product();
                 format!("({n}u * {})", e.size())
             }
@@ -157,6 +161,22 @@ pub(crate) const PACKED: u16 = 16;
 /// `iecf_ref_t` VAR_CONFIG gave the instance, its type a reference to
 /// the variable's, and the variable is in the image where it points.
 pub(crate) const PARTLY: u16 = 32;
+/// With RETAIN: a block instance, or an array or structure of them, in
+/// `ctx->retain` only because its type keeps something, its section not
+/// RETAIN - a warm start keeps only what its type marks RETAIN, and sets
+/// the rest anew (Ed.3 6.5.6.2; docs/c-output.md §7).
+pub(crate) const RETAIN_MEMBERS_ONLY: u16 = 64;
+
+/// The flags of an instance (or an array or structure of them) that is
+/// kept whole in `ctx->retain` when `whole`: RETAIN, and, when its own
+/// section is not RETAIN (`declared_retain`), RETAIN_MEMBERS_ONLY.
+pub(crate) fn kept_whole(whole: bool, declared_retain: bool) -> u16 {
+    match (whole, declared_retain) {
+        (false, _) => 0,
+        (true, true) => RETAIN,
+        (true, false) => RETAIN | RETAIN_MEMBERS_ONLY,
+    }
+}
 
 /// A variable at a `*` address, `k`, of type `t` (config.rs): its
 /// field `A_<K>`, the address VAR_CONFIG gives it. Never in ctx->retain,
@@ -166,7 +186,7 @@ pub(crate) fn partly(k: &str, t: &DTy, flags: u16) -> Member {
         name: k.to_string(),
         ty: SymTy::Ref(false, Box::new(SymTy::of(t))),
         at: At::Field(format!("A_{k}")),
-        flags: (flags & !RETAIN) | PARTLY,
+        flags: (flags & !(RETAIN | RETAIN_MEMBERS_ONLY)) | PARTLY,
     }
 }
 
@@ -191,7 +211,7 @@ pub(crate) fn member(name: &str, field: &str, place: &crate::names::Place, flags
                 name: name.to_string(),
                 ty: SymTy::Ref(false, Box::new(SymTy::of(t))),
                 at: At::Ctx(r["ctx->".len()..].to_string()),
-                flags: (flags & !RETAIN) | PARTLY,
+                flags: (flags & !(RETAIN | RETAIN_MEMBERS_ONLY)) | PARTLY,
             };
         }
         Place::Data(
@@ -263,6 +283,7 @@ fn json_flags(flags: u16) -> String {
         (RETAIN, "RETAIN"),
         (PACKED, "PACKED"),
         (PARTLY, "PARTLY"),
+        (RETAIN_MEMBERS_ONLY, "RETAIN_MEMBERS_ONLY"),
     ]
     .iter()
     .filter(|(b, _)| flags & b != 0)
@@ -399,7 +420,7 @@ impl Gen<'_> {
                 tb.json[me as usize] = format!("{{\"name\": {}, \"kind\": \"reference\", \"of\": {of}}}", js(&name));
                 format!("{{\"{name}\", IECF_KIND_REF, 0u, {size}, {of}u, 0u, NULL, 0u, NULL}}")
             }
-            SymTy::Array(e, b) => {
+            SymTy::Array(e, b, _) => {
                 let of = self.type_index(e, tb);
                 let arr = format!("iecf_bounds_{me}");
                 let list: Vec<String> = b.iter().map(|(lo, hi)| format!("INT64_C({lo}), INT64_C({hi})")).collect();

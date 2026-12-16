@@ -116,7 +116,7 @@ impl Gen<'_> {
             return Ok(Some(t));
         }
         Ok(match self.ty_of(x)? {
-            Ty::Elem(e) => Some(DTy { kind: Kind::Elem(e), init: None, range: None }),
+            Ty::Elem(e) => Some(DTy { named: None, kind: Kind::Elem(e), init: None, range: None }),
             _ => None,
         })
     }
@@ -251,7 +251,7 @@ impl Gen<'_> {
         };
         let ExprKind::Name(id) = &t.kind else { return self.not_yet(t.span, "this __NEW") };
         let d = match Elem::from_name(&id.text.to_ascii_uppercase()) {
-            Some(el) => Some(DTy { kind: Kind::Elem(el), init: None, range: None }),
+            Some(el) => Some(DTy { named: None, kind: Kind::Elem(el), init: None, range: None }),
             None => self.derived(&TypeSpec::Named(id.clone()))?,
         };
         let Some(d) = d else { return self.not_yet(t.span, "__NEW of this type") };
@@ -312,7 +312,7 @@ impl Gen<'_> {
     pub(crate) fn sizeof_value(&mut self, e: &Expr, x: &Expr, scope: &Scope) -> R<String> {
         let t = self.elem_of(e)?;
         let d = match self.types.sizeof_type(x.span).cloned() {
-            Some(Ty::Elem(el)) => Some(DTy { kind: Kind::Elem(el), init: None, range: None }),
+            Some(Ty::Elem(el)) => Some(DTy { named: None, kind: Kind::Elem(el), init: None, range: None }),
             Some(_) => match &x.kind {
                 ExprKind::Name(id) => self.derived(&TypeSpec::Named(id.clone()))?,
                 _ => None,

@@ -87,7 +87,7 @@ impl Gen<'_> {
         init: &mut String,
     ) -> R<(Place, DTy)> {
         let t = match decl {
-            Decl::Elem(e) => DTy { kind: Kind::Elem(*e), init: None, range: None },
+            Decl::Elem(e) => DTy { named: None, kind: Kind::Elem(*e), init: None, range: None },
             Decl::Data(t) if self.packed_size(t).is_some() => t.clone(),
             _ => return self.not_yet(a.span, format!("this type at {}", a.text)),
         };
@@ -156,7 +156,7 @@ impl Gen<'_> {
                     list.push((format!("A_{name}"), t.clone()));
                 }
                 Place::Block(lv, inner) if *lv == own => {
-                    let t = DTy { kind: Kind::Block(inner.clone()), init: None, range: None };
+                    let t = DTy { named: None, kind: Kind::Block(inner.clone()), init: None, range: None };
                     for (p, pt) in self.star_parts(&t) {
                         list.push((format!("V_{name}.{p}"), pt));
                     }
@@ -191,7 +191,7 @@ impl Gen<'_> {
                     let held = scope.is_some_and(|s| {
                         s.vars.iter().any(|(n, p)| match p {
                             Place::Block(lv, inner) if *lv == format!("self->V_{n}") => self.holds_pointers(
-                                &DTy { kind: Kind::Block(inner.clone()), init: None, range: None },
+                                &DTy { named: None, kind: Kind::Block(inner.clone()), init: None, range: None },
                                 depth + 1,
                             ),
                             Place::Data(Lv::C(lv), dt) if *lv == format!("self->V_{n}") => {
@@ -537,7 +537,7 @@ fn at_input(d: &VarDecl) -> bool {
 fn pointed(p: &Place, ptr: &str) -> Place {
     match p {
         Place::Field(_, e) | Place::Located { ty: e, .. } => {
-            Place::Data(Lv::Ref(ptr.to_string()), DTy { kind: Kind::Elem(*e), init: None, range: None })
+            Place::Data(Lv::Ref(ptr.to_string()), DTy { named: None, kind: Kind::Elem(*e), init: None, range: None })
         }
         Place::Data(_, t) => Place::Data(Lv::Ref(ptr.to_string()), DTy { init: None, ..t.clone() }),
         Place::Block(_, k) => Place::Block(format!("(*{ptr})"), k.clone()),

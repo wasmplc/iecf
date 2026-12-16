@@ -1929,7 +1929,9 @@ impl<'a> Gen<'a> {
                 && self.types.placed_global(d.span).is_some()
             {
                 let t = match &decl {
-                    Decl::Elem(e) => derived::DTy { kind: derived::Kind::Elem(*e), init: None, range: None },
+                    Decl::Elem(e) => {
+                        derived::DTy { named: None, kind: derived::Kind::Elem(*e), init: None, range: None }
+                    }
                     Decl::Data(t) if self.packed_size(t).is_some() => t.clone(),
                     _ => return self.not_yet(a.span, format!("this type at {}", a.text)),
                 };
@@ -1990,7 +1992,7 @@ impl<'a> Gen<'a> {
                     if r.is_err() {
                         break;
                     }
-                    let flags = flags | if whole { symbols::RETAIN } else { 0 };
+                    let flags = flags | symbols::kept_whole(whole, is_retain);
                     let m = symbols::member(&key, &field, &place, flags);
                     let path = format!("{}{key}", config::symbol_prefix(rp));
                     self.global_members.push((path.clone(), m));
@@ -2316,7 +2318,7 @@ impl<'a> Gen<'a> {
             }
             return Ok(Place::Data(
                 Lv::Ref(r),
-                derived::DTy { kind: derived::Kind::Elem(ty), init: None, range: None },
+                derived::DTy { named: None, kind: derived::Kind::Elem(ty), init: None, range: None },
             ));
         }
         let Some((area, written, byte, bit)) = names::parse_address(&a.text) else {
@@ -2516,7 +2518,7 @@ impl<'a> Gen<'a> {
                         let keep = if retain { "warm ? 2 : 0" } else { inner_keep };
                         self.init_var(&place, d, keep, &mut init)?;
                         plain_names.remove(&k);
-                        let flags = flags | if whole { symbols::RETAIN } else { 0 };
+                        let flags = flags | symbols::kept_whole(whole, retain);
                         members.push(symbols::member(&k, &format!("V_{k}"), &place, flags));
                         // An input or output, connected as any is.
                         if let Some(dir) = dir {
@@ -2565,7 +2567,7 @@ impl<'a> Gen<'a> {
                         self.init_guard = None;
                         r?;
                         let place = Place::Data(Lv::C(lv), t.clone());
-                        let flags = flags | if whole { symbols::RETAIN } else { 0 };
+                        let flags = flags | symbols::kept_whole(whole, retain);
                         members.push(symbols::member(&k, &format!("V_{k}"), &place, flags));
                         // An input or output, connected as any is.
                         if let Some(dir) = dir {
@@ -2899,11 +2901,13 @@ impl<'a> Gen<'a> {
                     // caller as a structure is.
                     Decl::Block(k) => {
                         self.block(&k, rt.span())?;
-                        ret_data = Some(derived::DTy { kind: derived::Kind::Block(k), init: None, range: None });
+                        ret_data =
+                            Some(derived::DTy { named: None, kind: derived::Kind::Block(k), init: None, range: None });
                         None
                     }
                     Decl::Fb(fb) => {
-                        ret_data = Some(derived::DTy { kind: derived::Kind::Std(fb), init: None, range: None });
+                        ret_data =
+                            Some(derived::DTy { named: None, kind: derived::Kind::Std(fb), init: None, range: None });
                         None
                     }
                     Decl::Data(_) => return self.not_yet(rt.span(), "this result type"),
@@ -2945,11 +2949,13 @@ impl<'a> Gen<'a> {
                 let decl = match self.decl(d)? {
                     Decl::Block(k) if b.kind != VarKind::InOut => {
                         self.block(&k, d.ty.span())?;
-                        Decl::Data(derived::DTy { kind: derived::Kind::Block(k), init: None, range: None })
+                        Decl::Data(derived::DTy { named: None, kind: derived::Kind::Block(k), init: None, range: None })
                     }
                     // A standard block's instance, an in-out too: by its
                     // address, as a structure is.
-                    Decl::Fb(fb) => Decl::Data(derived::DTy { kind: derived::Kind::Std(fb), init: None, range: None }),
+                    Decl::Fb(fb) => {
+                        Decl::Data(derived::DTy { named: None, kind: derived::Kind::Std(fb), init: None, range: None })
+                    }
                     decl => decl,
                 };
                 let instance = matches!(&decl, Decl::Data(t) if matches!(t.kind, derived::Kind::Std(_))
@@ -3765,7 +3771,12 @@ impl Gen<'_> {
                             if d.init.is_some() {
                                 return self.not_yet(d.span, "an initial value of a VAR_IN_OUT");
                             }
-                            let t = derived::DTy { kind: derived::Kind::Std(fb.clone()), init: None, range: None };
+                            let t = derived::DTy {
+                                named: None,
+                                kind: derived::Kind::Std(fb.clone()),
+                                init: None,
+                                range: None,
+                            };
                             let _ = writeln!(fields, "    {};", self.declare(&t, &format!("(*V_{k})")));
                             let _ = writeln!(init, "    self->V_{k} = NULL;");
                             in_data.push((k.clone(), t));
@@ -3797,7 +3808,12 @@ impl Gen<'_> {
                         // 9a; docs/dependencies.md).
                         (Decl::Fb(fb), Some(io @ (Dir::Input | Dir::Output)), None) => {
                             let _ = writeln!(fields, "    iecf_{}_t V_{k};", fb.stem);
-                            let t = derived::DTy { kind: derived::Kind::Std(fb.clone()), init: None, range: None };
+                            let t = derived::DTy {
+                                named: None,
+                                kind: derived::Kind::Std(fb.clone()),
+                                init: None,
+                                range: None,
+                            };
                             data.push((k.clone(), t, io));
                             Place::Fb(format!("self->V_{k}"), fb.clone())
                         }
@@ -3808,7 +3824,12 @@ impl Gen<'_> {
                             let mut code = String::new();
                             self.init_var(&place, d, "keep != 0", &mut code)?;
                             in_order(guard, &mut sec, &mut init, &code);
-                            let t = derived::DTy { kind: derived::Kind::Block(inner.clone()), init: None, range: None };
+                            let t = derived::DTy {
+                                named: None,
+                                kind: derived::Kind::Block(inner.clone()),
+                                init: None,
+                                range: None,
+                            };
                             data.push((k.clone(), t, io));
                             members.push(symbols::member(
                                 &k,
@@ -4281,7 +4302,9 @@ fn in_order(guard: Option<&str>, sec: &mut String, init: &mut String, code: &str
 
 pub(crate) fn ranged(lv: String, e: Elem, range: Option<(i128, i128)>) -> Place {
     match range {
-        Some(_) => Place::Data(Lv::C(lv), derived::DTy { kind: derived::Kind::Elem(e), init: None, range }),
+        Some(_) => {
+            Place::Data(Lv::C(lv), derived::DTy { named: None, kind: derived::Kind::Elem(e), init: None, range })
+        }
         None => Place::Field(lv, e),
     }
 }

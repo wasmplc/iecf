@@ -30,6 +30,11 @@ use std::fmt::Write as _;
 /// A type, with the initial value its declaration gives it.
 #[derive(Clone, Debug)]
 pub(crate) struct DTy {
+    /// The name a TYPE declaration gives an array type (`Totals :
+    /// ARRAY[0..1] OF LREAL`), by which the symbol table names it; None
+    /// for an array written out, and for every other kind, whose own
+    /// name the kind carries (docs/c-output.md §6).
+    pub(crate) named: Option<Box<str>>,
     pub(crate) kind: Kind,
     pub(crate) init: Option<Init>,
     /// A subrange's bounds.
@@ -70,7 +75,7 @@ pub(crate) enum Kind {
 impl DTy {
     /// A variable of the interface `i` (itf.rs).
     pub(crate) fn itf(i: &str) -> DTy {
-        DTy { kind: Kind::Itf(i.to_string()), init: None, range: None }
+        DTy { named: None, kind: Kind::Itf(i.to_string()), init: None, range: None }
     }
 }
 
@@ -290,7 +295,7 @@ impl Gen<'_> {
             if offs.len() < *n {
                 return Ok((
                     Lv::C(self.flex_part(d, elem, *n, offs)),
-                    DTy { kind: Kind::Flex(elem.clone(), n - offs.len()), init: None, range: None },
+                    DTy { named: None, kind: Kind::Flex(elem.clone(), n - offs.len()), init: None, range: None },
                 ));
             }
             return Ok((self.flex_elem(d, elem, offs), (**elem).clone()));
@@ -298,7 +303,7 @@ impl Gen<'_> {
         let Kind::Array(elem, bounds) = &t.kind else { return self.not_yet(at, "this index") };
         let part = match bounds.get(offs.len()..) {
             Some(rest) if !rest.is_empty() => {
-                DTy { kind: Kind::Array(elem.clone(), rest.to_vec()), init: None, range: None }
+                DTy { named: None, kind: Kind::Array(elem.clone(), rest.to_vec()), init: None, range: None }
             }
             _ => (**elem).clone(),
         };
@@ -558,7 +563,7 @@ impl<'a> Gen<'a> {
             TypeSpec::Enum { base, values, span, .. } => {
                 let key = iecf_sema::inplace_enum_name(base.as_ref(), values, *span).to_ascii_uppercase();
                 let base = self.enumeration(&key, base.as_ref(), values)?;
-                Ok(Some(DTy { kind: Kind::Enum(key, base), init: None, range: None }))
+                Ok(Some(DTy { named: None, kind: Kind::Enum(key, base), init: None, range: None }))
             }
         }
     }
@@ -590,10 +595,11 @@ impl<'a> Gen<'a> {
             TypeDef::Spec(spec) => {
                 // An alias: its own initial value first, then its base's.
                 let inner = self.spec(spec)?;
-                return Ok(DTy { kind: inner.kind, init: decl.init.clone().or(inner.init), range: inner.range });
+                let named = matches!(inner.kind, Kind::Array(..)).then(|| key.into()).or(inner.named);
+                return Ok(DTy { named, kind: inner.kind, init: decl.init.clone().or(inner.init), range: inner.range });
             }
         };
-        Ok(DTy { kind, init: decl.init.clone(), range: None })
+        Ok(DTy { named: None, kind, init: decl.init.clone(), range: None })
     }
 
     fn spec(&mut self, spec: &TypeSpec) -> R<DTy> {
@@ -602,7 +608,7 @@ impl<'a> Gen<'a> {
                 if let Some(e) = Elem::from_name(&id.text)
                     && crate::expr::held(e)
                 {
-                    return Ok(DTy { kind: Kind::Elem(e), init: None, range: None });
+                    return Ok(DTy { named: None, kind: Kind::Elem(e), init: None, range: None });
                 }
                 let key = id.text.to_ascii_uppercase();
                 if self.type_decls.contains_key(&key) {
@@ -612,14 +618,14 @@ impl<'a> Gen<'a> {
                 // 7a): its type written first, as C needs it whole.
                 if self.pous.get(&key).is_some_and(|p| matches!(p.kind, PouKind::FunctionBlock | PouKind::Class)) {
                     self.block(&key, id.span)?;
-                    return Ok(DTy { kind: Kind::Block(key), init: None, range: None });
+                    return Ok(DTy { named: None, kind: Kind::Block(key), init: None, range: None });
                 }
                 if let Some(fb) = crate::names::StdFb::named(&id.text) {
-                    return Ok(DTy { kind: Kind::Std(fb), init: None, range: None });
+                    return Ok(DTy { named: None, kind: Kind::Std(fb), init: None, range: None });
                 }
                 if self.is_itf(&key) {
                     self.itfs_used.insert(key.clone());
-                    return Ok(DTy { kind: Kind::Itf(key), init: None, range: None });
+                    return Ok(DTy { named: None, kind: Kind::Itf(key), init: None, range: None });
                 }
                 self.not_yet(id.span, format!("an element or field of type {}", id.text))
             }
@@ -627,7 +633,7 @@ impl<'a> Gen<'a> {
                 let range = (self.cint(low), self.cint(high));
                 match (Elem::from_name(&base.text), range) {
                     (Some(e), (Some(lo), Some(hi))) if e.is_int() && lo <= hi => {
-                        Ok(DTy { kind: Kind::Elem(e), init: None, range: Some((lo, hi)) })
+                        Ok(DTy { named: None, kind: Kind::Elem(e), init: None, range: Some((lo, hi)) })
                     }
                     _ => self.not_yet(base.span, "this subrange"),
                 }
@@ -635,7 +641,12 @@ impl<'a> Gen<'a> {
             TypeSpec::Array { dims, elem, span } => {
                 if dims.iter().all(Option::is_none) {
                     let elem = self.spec(elem)?;
-                    return Ok(DTy { kind: Kind::Flex(Box::new(elem), dims.len()), init: None, range: None });
+                    return Ok(DTy {
+                        named: None,
+                        kind: Kind::Flex(Box::new(elem), dims.len()),
+                        init: None,
+                        range: None,
+                    });
                 }
                 let mut bounds = Vec::new();
                 for d in dims {
@@ -649,7 +660,7 @@ impl<'a> Gen<'a> {
                     }
                 }
                 let elem = self.spec(elem)?;
-                Ok(DTy { kind: Kind::Array(Box::new(elem), bounds), init: None, range: None })
+                Ok(DTy { named: None, kind: Kind::Array(Box::new(elem), bounds), init: None, range: None })
             }
             TypeSpec::Ref { target, implicit, .. } => {
                 let to = match &**target {
@@ -669,7 +680,12 @@ impl<'a> Gen<'a> {
                         RefTo::Block(key)
                     }
                     TypeSpec::Named(id) if self.struct_busy.contains(&id.text.to_ascii_uppercase()) => {
-                        RefTo::Data(DTy { kind: Kind::Struct(id.text.to_ascii_uppercase()), init: None, range: None })
+                        RefTo::Data(DTy {
+                            named: None,
+                            kind: Kind::Struct(id.text.to_ascii_uppercase()),
+                            init: None,
+                            range: None,
+                        })
                     }
                     // A structure holding a block being written: by name,
                     // written once no block is (lib.rs `block`).
@@ -679,14 +695,14 @@ impl<'a> Gen<'a> {
                     {
                         let key = id.text.to_ascii_uppercase();
                         self.ref_structs.push((key.clone(), id.span));
-                        RefTo::Data(DTy { kind: Kind::Struct(key), init: None, range: None })
+                        RefTo::Data(DTy { named: None, kind: Kind::Struct(key), init: None, range: None })
                     }
                     TypeSpec::Named(id) if crate::names::StdFb::named(&id.text).is_some() => {
                         RefTo::Std(crate::names::StdFb::named(&id.text).expect("checked"))
                     }
                     t => RefTo::Data(self.spec(t)?),
                 };
-                Ok(DTy { kind: Kind::Ref(Box::new(to), *implicit), init: None, range: None })
+                Ok(DTy { named: None, kind: Kind::Ref(Box::new(to), *implicit), init: None, range: None })
             }
             // By name when it is being written, as a reference's: a
             // pointer is opaque in C, so a structure may point to its type.
@@ -703,11 +719,11 @@ impl<'a> Gen<'a> {
             TypeSpec::Pointer { target, .. } => {
                 let to = match &**target {
                     TypeSpec::Named(id) if self.struct_busy.contains(&id.text.to_ascii_uppercase()) => {
-                        DTy { kind: Kind::Struct(id.text.to_ascii_uppercase()), init: None, range: None }
+                        DTy { named: None, kind: Kind::Struct(id.text.to_ascii_uppercase()), init: None, range: None }
                     }
                     t => self.spec(t)?,
                 };
-                Ok(DTy { kind: Kind::Ptr(Box::new(to)), init: None, range: None })
+                Ok(DTy { named: None, kind: Kind::Ptr(Box::new(to)), init: None, range: None })
             }
             TypeSpec::String { name, len, span, .. } => {
                 let wide = name.is("WSTRING");
@@ -721,7 +737,7 @@ impl<'a> Gen<'a> {
                         _ => return self.not_yet(l.span, "this length of a STRING"),
                     },
                 };
-                Ok(DTy { kind: Kind::Str(n, wide), init: None, range: None })
+                Ok(DTy { named: None, kind: Kind::Str(n, wide), init: None, range: None })
             }
             _ => self.not_yet(spec.span(), "this type"),
         }
@@ -864,7 +880,8 @@ impl<'a> Gen<'a> {
             }
             for n in &f.names {
                 let k = n.text.to_ascii_uppercase();
-                let ft = DTy { kind: t.kind.clone(), init: f.init.clone().or(t.init.clone()), range: t.range };
+                let ft =
+                    DTy { named: None, kind: t.kind.clone(), init: f.init.clone().or(t.init.clone()), range: t.range };
                 if partly {
                     let _ = writeln!(body, "    iecf_ref_t A_{k};");
                     let area = f.location.as_ref().and_then(|l| l.area()).unwrap_or('I');

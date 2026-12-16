@@ -761,7 +761,12 @@ impl Gen<'_> {
         Ok(match fb.param(&m.text).cloned() {
             Some((name, field, t, Dir::Input)) => Some((
                 Lv::C(format!("{}.{field}", fb.lv)),
-                crate::derived::DTy { kind: Kind::Elem(t), init: None, range: fb.ranges.get(&name).copied() },
+                crate::derived::DTy {
+                    named: None,
+                    kind: Kind::Elem(t),
+                    init: None,
+                    range: fb.ranges.get(&name).copied(),
+                },
             )),
             _ => None,
         })
@@ -880,7 +885,7 @@ impl Gen<'_> {
                             off: format!("{byte}u"),
                             bit: (size == 'X').then_some(bit),
                         },
-                        crate::derived::DTy { kind: Kind::Elem(ty), init: None, range: None },
+                        crate::derived::DTy { named: None, kind: Kind::Elem(ty), init: None, range: None },
                     ))),
                     // A hierarchical address: through its slot.
                     Place::Data(lv, t) => Ok(Some((lv, t))),
@@ -1057,6 +1062,7 @@ impl Gen<'_> {
                     _ => {
                         if ty.is_none() {
                             ty = self.sel_ref_to(x, scope)?.map(|to| DTy {
+                                named: None,
                                 kind: Kind::Ref(Box::new(to), false),
                                 init: None,
                                 range: None,
@@ -1212,7 +1218,12 @@ impl Gen<'_> {
                 _ => match self.data_path(y, scope)? {
                     Some((_, t)) => Some(RefTo::Data(t)),
                     // An elementary variable, element or field.
-                    None => Some(RefTo::Data(DTy { kind: Kind::Elem(self.elem_of(y)?), init: None, range: None })),
+                    None => Some(RefTo::Data(DTy {
+                        named: None,
+                        kind: Kind::Elem(self.elem_of(y)?),
+                        init: None,
+                        range: None,
+                    })),
                 },
             });
         }
@@ -2680,7 +2691,7 @@ pub(crate) fn part_of(lv: Lv, of: Elem, lit: &Literal) -> (Lv, DTy) {
         PartSize::Lword => Elem::Lword,
     };
     let shift = (n as u32) * size.bits();
-    (Lv::Part { base: Box::new(lv), of, shift }, DTy { kind: Kind::Elem(t), init: None, range: None })
+    (Lv::Part { base: Box::new(lv), of, shift }, DTy { named: None, kind: Kind::Elem(t), init: None, range: None })
 }
 
 /// Whether `e` calls anything: a function, a method, a block.

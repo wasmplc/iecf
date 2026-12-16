@@ -999,9 +999,10 @@ impl Gen<'_> {
                 match self.fb_target(base, at, cx)? {
                     // A standard block's input: its field.
                     Some(Place::Fb(lv, fb)) => match fb.param(&m.text) {
-                        Some((n, t, Dir::Input)) => {
-                            Ok((Lv::C(format!("{lv}.{n}")), DTy { kind: Kind::Elem(*t), init: None, range: None }))
-                        }
+                        Some((n, t, Dir::Input)) => Ok((
+                            Lv::C(format!("{lv}.{n}")),
+                            DTy { named: None, kind: Kind::Elem(*t), init: None, range: None },
+                        )),
                         _ => self.not_yet(e.span, "assigning to this"),
                     },
                     Some(Place::Block(lv, key)) => {
@@ -1011,7 +1012,7 @@ impl Gen<'_> {
                         let field = Lv::C(format!("{lv}.{}", sig.field(&k)));
                         if let Some((_, t, Dir::Input)) = sig.params.iter().find(|(n, _, _)| *n == k) {
                             let range = sig.ranges.get(&k).copied();
-                            return Ok((field, DTy { kind: Kind::Elem(*t), init: None, range }));
+                            return Ok((field, DTy { named: None, kind: Kind::Elem(*t), init: None, range }));
                         }
                         if let Some((_, t, Dir::Input)) = sig.data.iter().find(|(n, _, _)| *n == k) {
                             return Ok((field, t.clone()));
@@ -1136,8 +1137,12 @@ impl Gen<'_> {
                 // outside, as one named directly is.
                 match self.fb_through(&t, &to) {
                     Place::Data(lv, d) => Ok((lv, d)),
-                    Place::Block(lv, k) => Ok((Lv::C(lv), DTy { kind: Kind::Block(k), init: None, range: None })),
-                    Place::Fb(lv, fb) => Ok((Lv::C(lv), DTy { kind: Kind::Std(fb), init: None, range: None })),
+                    Place::Block(lv, k) => {
+                        Ok((Lv::C(lv), DTy { named: None, kind: Kind::Block(k), init: None, range: None }))
+                    }
+                    Place::Fb(lv, fb) => {
+                        Ok((Lv::C(lv), DTy { named: None, kind: Kind::Std(fb), init: None, range: None }))
+                    }
                     _ => self.not_yet(e.span, "assigning through this reference"),
                 }
             }
@@ -2050,9 +2055,12 @@ impl Gen<'_> {
                     for d in &b.decls {
                         if d.names.iter().any(|n| n.text.eq_ignore_ascii_case(name)) {
                             return Ok(match self.decl(d)? {
-                                crate::Decl::Elem(t) => {
-                                    Some(crate::derived::DTy { kind: Kind::Elem(t), init: None, range: None })
-                                }
+                                crate::Decl::Elem(t) => Some(crate::derived::DTy {
+                                    named: None,
+                                    kind: Kind::Elem(t),
+                                    init: None,
+                                    range: None,
+                                }),
                                 crate::Decl::Data(t) => Some(t),
                                 _ => None,
                             });

@@ -280,5 +280,5 @@ pub(crate) fn whole(p: &Place) -> Option<(Lv, DTy)> {
         Place::Fb(lv, fb) => (lv, Kind::Std(fb.clone())),
         _ => return None,
     };
-    Some((Lv::C(lv.clone()), DTy { kind, init: None, range: None }))
+    Some((Lv::C(lv.clone()), DTy { named: None, kind, init: None, range: None }))
 }

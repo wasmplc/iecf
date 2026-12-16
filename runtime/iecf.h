@@ -142,6 +142,10 @@ typedef struct {
                                 iecf_ref_t VAR_CONFIG gave the instance, its
                                 type a reference to the variable's; the
                                 variable is in the image where it points */
+#define IECF_SYM_RETAIN_MEMBERS_ONLY 64u /* with IECF_SYM_RETAIN: a block
+                                instance in ctx->retain only because its
+                                type keeps something; a warm start keeps
+                                only the members its type marks RETAIN */
 
 typedef struct {
     const char *name;   /* upper-cased */

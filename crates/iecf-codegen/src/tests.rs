@@ -2538,3 +2538,48 @@ fn a_while_loops_guarded_variable_proves_its_indexes_only_when_it_holds() {
     // An index in the condition itself: checked.
     assert!(line(34).contains("iecf_index("), "{}", line(34));
 }
+
+#[test]
+fn a_named_array_type_is_named_in_the_symbol_table_as_declared() {
+    // docs/c-output.md §6: a TYPE's array by the TYPE's name, an array
+    // written out by its spelling.
+    let text = format!(
+        "TYPE Totals : ARRAY[0..1] OF LREAL; END_TYPE\nPROGRAM main\n\
+         VAR g : Totals; h : ARRAY[0..1] OF LREAL; END_VAR\ng[0] := g[0] + 1.0; h[1] := g[0];\nEND_PROGRAM\n{CONFIG}"
+    );
+    let files = generate(&text).unwrap();
+    let json = &files.iter().find(|f| f.0.ends_with(".symbols.json")).expect("symbols").1;
+    assert!(json.contains("{\"name\": \"TOTALS\", \"kind\": \"array\""), "{json}");
+    assert!(json.contains("{\"name\": \"ARRAY [0..1] OF LREAL\", \"kind\": \"array\""), "{json}");
+}
+
+#[test]
+fn an_instance_kept_only_for_its_members_says_so_in_the_symbol_table() {
+    // docs/c-output.md §6, §7: RETAIN for every instance in the region;
+    // RETAIN_MEMBERS_ONLY too for one there only because its type keeps
+    // something, whose other variables a warm start sets anew.
+    let text = format!(
+        "FUNCTION_BLOCK Counter\nVAR RETAIN kept : INT; END_VAR\nVAR loose : INT; END_VAR\n\
+         kept := kept + 1; loose := loose + 1;\nEND_FUNCTION_BLOCK\n\
+         PROGRAM main\nVAR RETAIN whole : Counter; END_VAR\nVAR plain : Counter; END_VAR\n\
+         VAR RETAIN all_of : ARRAY[0..1] OF Counter; END_VAR\nVAR some_of : ARRAY[0..1] OF Counter; END_VAR\n\
+         whole(); plain(); all_of[0](); some_of[0]();\nEND_PROGRAM\n{CONFIG}"
+    );
+    let files = generate(&text).unwrap();
+    let json = &files.iter().find(|f| f.0.ends_with(".symbols.json")).expect("symbols").1;
+    for (path, flags) in [
+        ("R.P.WHOLE", "[\"RETAIN\"]"),
+        ("R.P.PLAIN", "[\"RETAIN\", \"RETAIN_MEMBERS_ONLY\"]"),
+        ("R.P.ALL_OF", "[\"RETAIN\"]"),
+        ("R.P.SOME_OF", "[\"RETAIN\", \"RETAIN_MEMBERS_ONLY\"]"),
+    ] {
+        assert!(json.contains(&format!("\"path\": \"{path}\"")), "{path}: {json}");
+        let at = json.find(&format!("\"path\": \"{path}\"")).unwrap();
+        let line = &json[at..json[at..].find('}').map_or(json.len(), |e| at + e)];
+        assert!(line.ends_with(&format!("\"flags\": {flags}")), "{path}: {line}");
+    }
+    // The C table the same: IECF_SYM_RETAIN | IECF_SYM_RETAIN_MEMBERS_ONLY.
+    let c = &files[1].1;
+    let row = c.lines().find(|l| l.contains("{\"R.P.PLAIN\"")).expect("PLAIN's row");
+    assert!(row.trim_end_matches(',').ends_with(", 72u}"), "{row}");
+}

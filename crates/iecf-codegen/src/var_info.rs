@@ -78,7 +78,7 @@ impl Gen<'_> {
                 Ok(Some(*el))
             }
             ExprKind::Member(b, _) if matches!(&b.kind, ExprKind::Index(..)) => match self.types.expr(x.span) {
-                Some(Ty::Elem(el)) => Ok(Some(DTy { kind: Kind::Elem(*el), init: None, range: None })),
+                Some(Ty::Elem(el)) => Ok(Some(DTy { named: None, kind: Kind::Elem(*el), init: None, range: None })),
                 _ => Ok(None),
             },
             _ => self.place_type(x, scope),

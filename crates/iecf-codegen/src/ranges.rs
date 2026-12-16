@@ -292,11 +292,13 @@ impl Gen<'_> {
                     // the symbol table gives (docs/c-output.md §6). Not one
                     // at an address, in the image the platform writes, nor
                     // an in-out, the caller's variable of any integer type.
-                    (_, Some(Place::Data(Lv::C(lv), DTy { kind: Kind::Elem(_), range: Some((lo, hi)), .. })))
-                        if !lv.starts_with("(*") =>
-                    {
-                        Some((*lo, *hi))
-                    }
+                    (
+                        _,
+                        Some(Place::Data(
+                            Lv::C(lv),
+                            DTy { named: None, kind: Kind::Elem(_), range: Some((lo, hi)), .. },
+                        )),
+                    ) if !lv.starts_with("(*") => Some((*lo, *hi)),
                     // A CONSTANT, its value.
                     _ => self.known_int(e, 0).map(|v| (v, v)),
                 }

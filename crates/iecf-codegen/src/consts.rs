@@ -122,7 +122,7 @@ impl<'a> Gen<'a> {
                 }
                 let t = match self.decl(d).ok()? {
                     Decl::Data(t) => t,
-                    Decl::Elem(e) => DTy { kind: Kind::Elem(e), init: None, range: None },
+                    Decl::Elem(e) => DTy { named: None, kind: Kind::Elem(e), init: None, range: None },
                     _ => return None,
                 };
                 let init = d.init.clone().or_else(|| t.init.clone());

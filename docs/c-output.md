@@ -842,15 +842,20 @@ it (docs/testing/performance.md, On an ESP32-S3).
   X of instance P on resource R) - the paths VAR_CONFIG uses (Ed.3
   6.5.6), upper-cased. Each gives its type, its offset in the context,
   and flags: `IECF_SYM_CONSTANT`, `IECF_SYM_RETAIN` when it is in the
-  region (§7) - a function block instance kept whole there is too. A
+  region (§7) - a function block instance kept whole there is too, and
+  one there only because its type keeps something, its section not
+  RETAIN, adds `IECF_SYM_RETAIN_MEMBERS_ONLY`: a warm start keeps only
+  the members its type marks `IECF_SYM_RETAIN` and sets the rest anew,
+  so a platform that moves values by name moves those (an array or
+  structure of such instances the same). A
   located variable gives its area
   (`'I'`, `'Q'`, `'M'`), byte and bit instead: the bit of a BOOL at a
   bit, `IECF_NO_BIT` for any other (a BOOL there takes the whole byte).
   A variable at a `*` address has the flag `IECF_SYM_PARTLY`: the
   symbol, or a type's member, is the `iecf_ref_t` VAR_CONFIG gave the
   instance (its type a reference to the variable's), and the variable
-  is in the image where that points (§4); never `IECF_SYM_RETAIN`, its
-  value being the image's.
+  is in the image where that points (§4); never `IECF_SYM_RETAIN` (nor
+  `IECF_SYM_RETAIN_MEMBERS_ONLY`), its value being the image's.
   An array, structure or STRING there has the flag `IECF_SYM_PACKED`:
   its parts are back to back from its byte (§4), not at the offsets of
   the type table, which are the C compiler's. A structure with relative
@@ -872,7 +877,9 @@ it (docs/testing/performance.md, On an ESP32-S3).
   byte and `bit` the bit of a BOOL at a bit (else `IECF_NO_BIT`), read
   as the image is (§4), an array, structure or STRING member
   `IECF_SYM_PACKED`; an array
-  by its element type and each dimension's bounds; a reference,
+  by its element type and each dimension's bounds, named as its TYPE
+  declares it (`Totals : ARRAY[0..1] OF LREAL` is `TOTALS`) or, written
+  out, by its spelling, `ARRAY [0..1] OF LREAL`; a reference,
   `IECF_KIND_REF`, by the type it references (`of`), its size an
   `iecf_ref_t`'s. A VAR_IN_OUT, a
   pointer set at each call, is not a member; nor is a program's a
@@ -949,7 +956,7 @@ an index they prove being taken unchecked (§2); the C table has its
 base's kind and element), `struct` and `block` (their `members`: name,
 type, flags), `layout` (a structure with relative locations: its
 `members` also give their `byte`, and a BOOL at a bit its `bit`), `array` (`of` the element type, `dims` each dimension's
-bounds), or `reference` (`of` the type it references). `flags` name `INPUT`, `OUTPUT`, `CONSTANT`, `RETAIN`, `PACKED`, `PARTLY`; a located
+bounds), or `reference` (`of` the type it references). `flags` name `INPUT`, `OUTPUT`, `CONSTANT`, `RETAIN`, `PACKED`, `PARTLY`, `RETAIN_MEMBERS_ONLY`; a located
 variable adds its `area` and `byte`, and a BOOL at a bit its `bit`; one
 at a hierarchical address its `address`. Offsets and sizes are not in
 the JSON: they are the C compiler's, in the C table. The harness reads
@@ -1025,7 +1032,10 @@ restart (a file, FRAM, flash): `offsetof(plant_t, retain)` and
   an array or structure of them, is kept the same way.
 - The symbol table marks each `IECF_SYM_RETAIN` and gives its offset in
   the context, so a platform can also move them by name across a change
-  of program.
+  of program. An instance in the region only because its type keeps
+  something is `IECF_SYM_RETAIN_MEMBERS_ONLY` too: what a warm start
+  keeps of it is its type's RETAIN members, and only those are moved
+  (§6).
 - A RETAIN variable at an address, or at a `*` one, is in the image,
   the platform's: its initial value is written at a cold start only,
   and a warm start leaves the bytes the platform kept.

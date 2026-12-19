@@ -19,12 +19,10 @@ jobs:
         run: tools/check-docs.sh
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - name: The browser's module builds, and checks as the command line does
-        run: |
-          cargo build -p iecf-wasm --target wasm32-unknown-unknown --profile wasm
-          wasm=target/wasm32-unknown-unknown/wasm/iecf_wasm.wasm
-          echo "iecf_wasm.wasm: $(stat -c %s $wasm) bytes, $(gzip -9c $wasm | wc -c) gzipped" >> "$GITHUB_STEP_SUMMARY"
-          node crates/iecf-wasm/test.mjs $wasm
+      # The browser's checker is built from iecf-driver by wasmplc/checkers:
+      # a change WebAssembly cannot run (files, threads) fails here first.
+      - name: iecf-driver builds for WebAssembly
+        run: cargo build --release -p iecf-driver --target wasm32-unknown-unknown
 
   runtime:
     # iecf.h, the runtime header of the C output (docs/c-output.md): strict

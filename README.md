@@ -18,8 +18,9 @@ It is built from [docs/](docs/) with [mdBook](https://rust-lang.github.io/mdBook
 - **The checker** reads ST and SFC - every declaration, type and
   statement, classes, interfaces, namespaces, CONFIGURATION - and checks
   them against Ed.3 as written; each diagnostic is explained in
-  [docs/errors/](docs/errors/). The same check runs in a browser
-  (`crates/iecf-wasm`, `iecf.js`).
+  [docs/errors/](docs/errors/). The same check runs in a browser:
+  [wasmplc/checkers](https://github.com/wasmplc/checkers) builds
+  `iecf-driver` to WebAssembly at a pinned commit.
 - **Extensions** beyond Ed.3 are off unless named, each described with
   how to do without it in [docs/extensions.md](docs/extensions.md);
   `--extension codesys` names those code written for CODESYS and

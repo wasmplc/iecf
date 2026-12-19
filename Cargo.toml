@@ -6,7 +6,6 @@ members = [
     "crates/iecf-sema",
     "crates/iecf-codegen",
     "crates/iecf-driver",
-    "crates/iecf-wasm",
     "crates/iecf-cli",
     "harness",
 ]
@@ -31,16 +30,3 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 
-# The browser's module (PROPOSAL.md §2a): built for size, as it is
-# downloaded. `cargo build -p iecf-wasm --target wasm32-unknown-unknown --profile wasm`
-[profile.wasm]
-inherits = "release"
-# For size: the module holds the generator too (iecf-driver's check), so
-# the browser says what `iecf build` would - 1.9 MB, about 630 KB
-# gzipped (docs/getting-started.md has the figure of the day; CI prints
-# it), and "s" gives a fifth more.
-opt-level = "z"
-lto = true
-codegen-units = 1
-panic = "abort"
-strip = true

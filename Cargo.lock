@@ -55,10 +55,3 @@ version = "0.0.1"
 dependencies = [
  "iecf-diagnostics",
 ]
-
-[[package]]
-name = "iecf-wasm"
-version = "0.0.1"
-dependencies = [
- "iecf-driver",
-]

@@ -84,14 +84,14 @@ code written for CODESYS and TwinCAT uses
 
 ## In a browser
 
-[wasmplc/checkers](https://github.com/wasmplc/checkers) builds
+[wasmplc/wasmplc-live-check](https://github.com/wasmplc/wasmplc-live-check) builds
 `iecf check` - the parser, the checker and, for a project with a
 CONFIGURATION, the code generator, its C dropped - as a WebAssembly module
 of 1.9 MB, about 630 KB gzipped, from `iecf-driver` at a pinned commit, so
 the browser says what `iecf build` would; its `iecf.js` wraps it:
 
 ```js
-import { load } from "@wasmplc/checkers/iecf";
+import { load } from "@wasmplc/live-check/iecf";
 const iecf = await load(fetch("iecf-<hash>.wasm"));
 iecf.check([{ name: "main.st", text }]);
 // -> [{ code, severity, message, file, line, column, ... }]

@@ -44,7 +44,7 @@ the next one with it; an array variable is at most 2 GiB.
 **Two builds, and they must be one.** `cargo build --release` makes the
 compiler, `target/release/iecf`. The checker the first user's server hands
 to the browser is built from `iecf-driver` by the
-[checkers](https://github.com/wasmplc/checkers) repository (since
+[wasmplc-live-check](https://github.com/wasmplc/wasmplc-live-check) repository (since
 2026-12-19; `crates/iecf-wasm` before), from an iecf checkout at the commit
 it pins. Both report `<version>+<commit>` (`iecf --version`, the checker's
 `iecf_version` and its `checker.identity` section;

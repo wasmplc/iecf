@@ -19,7 +19,7 @@ jobs:
         run: tools/check-docs.sh
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      # The browser's checker is built from iecf-driver by wasmplc/checkers:
+      # The browser's checker is built from iecf-driver by wasmplc/wasmplc-live-check:
       # a change WebAssembly cannot run (files, threads) fails here first.
       - name: iecf-driver builds for WebAssembly
         run: cargo build --release -p iecf-driver --target wasm32-unknown-unknown

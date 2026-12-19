@@ -226,7 +226,7 @@ dropped, so the browser says everything `iecf build` would: 1.55 MB,
 Built: `crates/iecf-driver` is the one entry point, files in and
 diagnostics out, that `iecf check` and the browser both call;
 `crates/iecf-wasm` exports it with no JavaScript glue generated and no
-dependency (since 2026-12-19 in the wasmplc/checkers repository), and
+dependency (since 2026-12-19 in the wasmplc/wasmplc-live-check repository), and
 `iecf.js` wraps it in one call,
 `iecf.check([{name, text}], {extensions})`, which returns what
 `iecf check --format json` prints. CI runs that module in Node against

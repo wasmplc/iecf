@@ -19,7 +19,7 @@ It is built from [docs/](docs/) with [mdBook](https://rust-lang.github.io/mdBook
   statement, classes, interfaces, namespaces, CONFIGURATION - and checks
   them against Ed.3 as written; each diagnostic is explained in
   [docs/errors/](docs/errors/). The same check runs in a browser:
-  [wasmplc/wasmplc-browser-toolchain](https://github.com/wasmplc/wasmplc-browser-toolchain) builds
+  [wasmplc/wasmplc-toolchain](https://github.com/wasmplc/wasmplc-toolchain) builds
   `iecf-driver` to WebAssembly at a pinned commit.
 - **Extensions** beyond Ed.3 are off unless named, each described with
   how to do without it in [docs/extensions.md](docs/extensions.md);

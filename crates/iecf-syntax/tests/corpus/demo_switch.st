@@ -5,7 +5,7 @@
  * A seal-in latch plus a pass-through on located I/O (exercises
  * the toolchain's process-image binding), plus a VAR RETAIN counter and
  * totalizer (exercises the toolchain's bridge to spec/abi.md §5's retain
- * region, see toolchain/README.md).
+ * region, see wasmplc-toolchain/wasmplc-build/README.md).
  *)
 PROGRAM main
 VAR

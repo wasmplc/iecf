@@ -18,7 +18,7 @@ Every name starting with "iec" carries one open question: IEC is the
 International Electrotechnical Commission's name, and its policy on use
 of the name has not been read (§6.5).
 
-Paths such as `spec/abi.md`, `toolchain/MATIEC.md` and `README.md` are in
+Paths such as `spec/abi.md`, `wasmplc-toolchain/wasmplc-build/MATIEC.md` and `README.md` are in
 the first user's repository, not this one.
 
 Statements about the standard's text that come from memory, not from
@@ -30,7 +30,7 @@ Ed.4 is not bought yet.
 
 ## 1. matiec's limitations, as the first user met them
 
-Sources: toolchain/MATIEC.md §7, spec/standard-functions.md,
+Sources: wasmplc-toolchain/wasmplc-build/MATIEC.md §7, spec/standard-functions.md,
 spec/abi.md §6, spec/io-tags.md §7, spec/graphical-languages.md §1,
 spec/debugging.md, and the Workbench's generators and pre-checks. matiec
 is beremiz/matiec, measured on 7949c0b.
@@ -131,7 +131,7 @@ inconsistent (standard-functions §2b):
   (`RES0__INST`) and `POUS.c` included twice, both load-bearing.
 - **One file, one pass**: the CONFIGURATION last; `{#include}` only at
   the top level; every identifier uppercased (Python bindings,
-  toolchain/PYTHON.md); one PROGRAM per RESOURCE at least, so a
+  wasmplc-toolchain/wasmplc-build/PYTHON.md); one PROGRAM per RESOURCE at least, so a
   Python-only project gets a hidden idle PROGRAM.
 - **No statement-level line map.** IEC languages step a scan at a time;
   Python tasks have breakpoints (debugging §3).
@@ -445,8 +445,8 @@ plcopen.org/standards/logic/.
   mechanical), TON/TOF/TP, CTU/CTD/CTUD, R_TRIG/F_TRIG, SR/RS, the string
   functions. A project of months, not weeks.
 - **matiec is the oracle** while it lasts: every program in
-  `toolchain/examples/`, every program in docs/usage.md and the pipeline
-  tests (`toolchain/tests/test_pipeline.py`,
+  `wasmplc-toolchain/wasmplc-build/examples/`, every program in docs/usage.md and the pipeline
+  tests (`wasmplc-toolchain/wasmplc-build/tests/test_pipeline.py`,
   `test_division_by_zero.py`, ...) build with both, run on a real scan
   engine, and must agree - except the differences decided and written
   down.
@@ -769,7 +769,7 @@ plcopen.org/standards/logic/.
 1. ~~Which edition?~~ DECIDED 2026-11-05 (florin): **Ed.4 (2025), no
    IL** (§3a). IL has been deprecated since 2013 and Ed.4 removed it;
    Beckhoff's PLC++ made the same choice, and Ed.4's UTF-8 strings fix
-   matiec's 7-bit limit. The first user's IL (`toolchain/examples/demo_il.il`)
+   matiec's 7-bit limit. The first user's IL (`wasmplc-toolchain/wasmplc-build/examples/demo_il.il`)
    stays on matiec while matiec lasts, or its examples are rewritten in
    ST. The build order is still Ed.2 core, Ed.3, then Ed.4 additions
    (§5).

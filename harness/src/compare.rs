@@ -1,7 +1,7 @@
 //! `iecf-harness compare [--ticks N] [--seed S] FILE.st...`: each program
 //! built with the reference compiler and with iecf, run side by side on the same inputs,
 //! and its variables compared tick by tick - every elementary variable of
-//! its symbol table, not only the Q and M bytes (survey/README.md).
+//! its symbol table, not only the Q and M bytes.
 //!
 //! The inputs are pseudo-random, the same for both, the same at every run
 //! (a seed from the file's name and `--seed`): every input byte the

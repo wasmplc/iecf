@@ -1,7 +1,5 @@
 # iecf - the IEC Forge
 
-**Continuing this work?** `HANDOFF.md` is where it stands, how work is done here, and what is open.
-
 An IEC 61131-3 compiler, written in Rust, that translates Structured
 Text and SFC into portable C, with a symbol table and diagnostics you
 can read. It follows Ed.3 (2013); Ed.4 (2025) is to come. The compiler
@@ -59,6 +57,12 @@ It is built from [docs/](docs/) with [mdBook](https://rust-lang.github.io/mdBook
   table's features by number, is [docs/compliance.md](docs/compliance.md).
   Not yet: Ed.4's additions.
 
+## Getting it
+
+A [release](https://github.com/wasmplc/iecf/releases) has the compiler for
+Linux on x86_64 and ARM64: one file that needs nothing else. Or from source,
+with Rust 1.88 or later:
+
 ```
 cargo build --release
 target/release/iecf check program.st          # file:line:col: error[E0005]: ...
@@ -74,16 +78,9 @@ Every addition or fix to iecf is documented where a reader finds it:
 this README, if it changes what iecf is or does, and the book
 ([docs/](docs/)), in the same commit - [CONTRIBUTING.md](CONTRIBUTING.md).
 
-[PROPOSAL.md](PROPOSAL.md) has:
-
-- the limitations of matiec, the compiler the first user uses today, as the first user met them;
-- what iecf would be: C out, its own symbol table, semantics it defines;
-- how it claims IEC 61131-3 compliance - against the standard's own text,
-  in a compliance statement it publishes;
-- what iecf takes from reading RuSTy, another ST compiler in Rust
-  ([RUSTY.md](RUSTY.md));
-- an order of work, and the decisions: Ed.4 without IL, Rust, one
-  defined answer for division by zero and overflow, RuSTy read first.
+Why iecf exists, what was decided and what it took from reading other
+compilers is in [docs/design/](docs/design/); what changed between
+releases, in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -17,7 +17,7 @@ It also checks the book's examples: `iecf-harness book` builds and runs
 every row of each table marked `<!-- checked -->` under docs/, and
 compares the result and the flag with the row; src/book.rs.)
 
-PROPOSAL.md §5 step 2: iecf's C reaches matiec's parity, compared in CI.
+docs/design/proposal.md §5 step 2: iecf's C reaches matiec's parity, compared in CI.
 This directory is that comparison. matiec is the *reference compiler*: the
 harness's files, commands, options and CI steps say "reference"
 (`reference_host.c`, `reference-skip`, `iecf-harness reference
@@ -64,7 +64,7 @@ them. Addresses count bytes and are little-endian (docs/c-output.md §4).
 
 The trace is matiec's, written by the harness and checked by hand. A case
 where iecf decides differently from matiec on purpose - overflow, the
-counters' limits (PROPOSAL.md §1b) - has `cases/<name>.iecf.trace`
+counters' limits (docs/design/proposal.md §1b) - has `cases/<name>.iecf.trace`
 beside it, and the reason in the case's comment: `overflow` and
 `narrow` (an integer overflow or conversion out of range flagged; the
 bytes are matiec's), `edges` (the counters count over their type's
@@ -475,7 +475,7 @@ in its own variables, copies the image into them before a tick and the
 changed ones back after (matiec has no process image of its own), sets
 `__CURRENT_TIME` to the tick times the base interval, and calls
 `config_run__`. `reference_fixes.h` covers two gaps between matiec's code
-generator and its library, as the first user does (PROPOSAL.md §1b).
+generator and its library, as the first user does (docs/design/proposal.md §1b).
 
 The iecf side builds each case with iecf (the library, as `iecf build`
 does), compiles the C as strict C99 with every warning an error
@@ -484,7 +484,7 @@ of the contract in a page - the image, the context, a scheduler that
 runs each task on the ticks its interval divides, by priority. CI runs it
 with the sanitizers on. No matiec is needed.
 
-`reference-skip` lists the cases matiec cannot compile (PROPOSAL.md §1b):
+`reference-skip` lists the cases matiec cannot compile (docs/design/proposal.md §1b):
 the reference side skips them, and each has only a `.iecf.trace`, checked
 by hand - `connections`, a program's inputs and outputs connected in the
 CONFIGURATION; `sfc`; `parts` and the four `split*` cases, Table 36's

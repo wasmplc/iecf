@@ -1,7 +1,7 @@
 //! A set of IEC 61131-3 source files in, every diagnostic out: what
 //! `iecf check` does, without the files being files. The command line
 //! reads them from disk, the browser hands them over from its editor
-//! (PROPOSAL.md §2a), and both run this, so both say the same.
+//! (docs/design/proposal.md §2a), and both run this, so both say the same.
 //!
 //! No I/O here, as in the whole core: it builds for wasm32.
 
@@ -9,7 +9,7 @@ use iecf_diagnostics::{Code, Diagnostic, SourceMap, Span, render_json, render_sh
 pub use iecf_sema::{Extension, GvlFile, Library, Options, Pack};
 
 /// iecf's version and the commit it was built from, as semantic
-/// versioning's build metadata: `0.0.1+3f2a9c1d0b7e`, with `.dirty.` and a
+/// versioning's build metadata: `0.1.0+3f2a9c1d0b7e`, with `.dirty.` and a
 /// hash of the uncommitted changes when there are some (build.rs). What
 /// `iecf --version` prints and the browser's module says: a platform that
 /// runs both compares them, and two builds of one tree say the same.

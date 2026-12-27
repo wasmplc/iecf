@@ -7,13 +7,13 @@
 //!   `SUPER^()`, the base's body;
 //! - a method with no access specifier is PUBLIC, as CODESYS and TwinCAT
 //!   have it ("PUBLIC or not specified: Access is not restricted"), not
-//!   PROTECTED (Ed.3 6.6.5.9, OO.md D1);
+//!   PROTECTED (Ed.3 6.6.5.9, docs/design/objects.md D1);
 //! - a method of a base method's name, not PRIVATE there, overrides it,
-//!   OVERRIDE written or not (CODESYS has no OVERRIDE; OO.md D6).
+//!   OVERRIDE written or not (CODESYS has no OVERRIDE; docs/design/objects.md D6).
 //!
 //! - a call of a method of the block or of a base, `m(...)` inside the
 //!   block's body or methods, is `THIS.m(...)`, as CODESYS calls one (Ed.3
-//!   writes THIS, OO.md D3), unless a variable there has the name.
+//!   writes THIS, docs/design/objects.md D3), unless a variable there has the name.
 //!
 //! An interface's methods are left alone: they have no access and no
 //! body.

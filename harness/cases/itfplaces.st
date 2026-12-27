@@ -5,7 +5,7 @@
    initial value, a block's output (taken into an element and read from
    outside), a method's result and output, a method through an
    interface's table giving an interface, ?= into an element, = of
-   elements, an element's method called, NULL there faulting (OO.md D8).
+   elements, an element's method called, NULL there faulting (docs/design/objects.md D8).
    Worked by hand, k %IB0 and stop %IX1.0; ID_OF gives a ROOM's id, 0
    for NULL; l1 is 1, gl 2, dm 3:
    tick 0, k 0: arr [l1, dm, l1] (arr[0] := l1 after dm; arr[2] the

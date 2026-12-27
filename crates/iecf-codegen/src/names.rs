@@ -393,7 +393,7 @@ pub(crate) fn parse_address(text: &str) -> Option<(char, char, u32, u8)> {
             Some((area, 'X', byte.parse().ok()?, bit))
         }
         // One level, a bit (Ed.3 Table 16, 4a, 4b, 9): bits counted, as
-        // a byte's are, `%IX9` is `%IX1.1` (decided 2026-11-13, florin).
+        // a byte's are, `%IX9` is `%IX1.1` (decided 2026-11-13).
         ('X', [n]) => {
             let n: u32 = n.parse().ok()?;
             Some((area, 'X', n / 8, (n % 8) as u8))

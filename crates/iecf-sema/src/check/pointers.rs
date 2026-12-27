@@ -1,4 +1,4 @@
-//! CODESYS's pointers, the pointers extension (POINTERS.md,
+//! CODESYS's pointers, the pointers extension (docs/design/pointers.md,
 //! docs/extensions.md): `POINTER TO T`, `ADR(x)`, `SIZEOF(x)`, `p^`,
 //! arithmetic and comparison in bytes. A pointer is an address inside
 //! one variable, checked where it is used (the generator's fat pointer);
@@ -306,7 +306,7 @@ impl<'a> Checker<'a> {
     /// assign it whole and compare it with = and <>, and no POU names it
     /// otherwise as a part of such a block, `x.p` (internal-reads) - a
     /// pointer it holds is never read through, so where it points may be
-    /// gone (decided 2026-11-25, florin: "3 b"); E0027 otherwise.
+    /// gone (decided 2026-11-25); E0027 otherwise.
     pub(super) fn compared_pointers_checked(&mut self) {
         for (at, name, owner) in std::mem::take(&mut self.compared_ptrs) {
             let n = upper(&name);

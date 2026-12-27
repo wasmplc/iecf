@@ -1,4 +1,4 @@
-(* Where iecf differs from the reference compiler on purpose (PROPOSAL.md §6.3): an
+(* Where iecf differs from the reference compiler on purpose (docs/design/proposal.md §6.3): an
    integer overflow is flagged. At tick 2, a + b leaves INT. Both wrap to
    -1536 and go on, as CODESYS, TwinCAT, Siemens and Rockwell do; iecf
    also records the first overflow, its POU and line, in ctx->flag, which

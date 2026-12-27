@@ -619,7 +619,7 @@ fn as_string(t: &Ty, c: Class) -> Ty {
 /// type. Figure 11 marks these "-", none defined; but Ed.2 defined them
 /// (Table 22, note e: the string holds the value as its literal is
 /// written), and Ed.3 states it is "fully compatible" with Ed.2 without
-/// listing their removal (Annex B). iecf takes them as kept: PROPOSAL.md
+/// listing their removal (Annex B). iecf takes them as kept: docs/design/proposal.md
 /// §3, to be read again against Ed.4.
 fn ed2_string_conversion(a: Elem, b: Elem) -> bool {
     let string = |e: Elem| matches!(e, Elem::String | Elem::Wstring);
@@ -629,7 +629,7 @@ fn ed2_string_conversion(a: Elem, b: Elem) -> bool {
 
 /// WSTRING_TO_WCHAR: Ed.3 Table 27 row 2 defines it, the first
 /// character; Figure 11 marks it "-" where it marks STRING to CHAR "e".
-/// iecf takes Table 27's (decided, florin, 2026-11-10,
+/// iecf takes Table 27's (decided, 2026-11-10,
 /// docs/dependencies.md).
 fn table_27_conversion(a: Elem, b: Elem) -> bool {
     a == Elem::Wstring && b == Elem::Wchar
@@ -655,7 +655,7 @@ fn date_number_conversion(a: Elem, b: Elem) -> bool {
 }
 
 /// BYTE, WORD, DWORD or LWORD to BOOL: in Ed.3 Table 25, not in Figure 11
-/// (PROPOSAL.md §6.8).
+/// (docs/design/proposal.md §6.8).
 fn bit_string_to_bool(a: Elem, b: Elem) -> bool {
     b == Elem::Bool && matches!(a, Elem::Byte | Elem::Word | Elem::Dword | Elem::Lword)
 }

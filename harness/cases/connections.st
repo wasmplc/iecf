@@ -2,7 +2,7 @@
    literal, a global or an address, its outputs written to a global or an
    address. Each input is set before the instance runs, each output
    taken after it. The reference compiler crashes on a literal input and writes C that
-   does not compile for the rest (PROPOSAL.md §1b): the trace is iecf's
+   does not compile for the rest (docs/design/proposal.md §1b): the trace is iecf's
    alone, connections.iecf.trace, checked by hand.
 
    Instance a adds 1 a tick, b adds the global ten (10), c the input

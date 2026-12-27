@@ -1,4 +1,4 @@
-//! Pointers (the pointers extension, POINTERS.md): `POINTER TO T`,
+//! Pointers (the pointers extension, docs/design/pointers.md): `POINTER TO T`,
 //! `ADR(x)`, `SIZEOF(x)`, `p^`, arithmetic and comparison in bytes.
 //!
 //! A pointer is runtime/iecf.h's `iecf_ptr_t`: the variable it was taken

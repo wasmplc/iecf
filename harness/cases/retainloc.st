@@ -1,7 +1,7 @@
 (* RETAIN at an address (Ed.3 Loc_Var_Decls: VAR RETAIN ... AT): its
    initial value is written at a cold start only; at a warm start the
    platform keeps the image bytes, and iecf leaves them (decided
-   2026-11-12, florin). Each adds 1 at every tick; a warm restart before
+   2026-11-12). Each adds 1 at every tick; a warm restart before
    tick 2. Worked by hand, the M words after set-up, then each tick:
    x RETAIN AT %MW0 := 7:  7, 8, 9 | warm | 10, 11
    y AT %MW2 := 7 (plain): 7, 8, 9 | warm, set again: 7 | 8, 9

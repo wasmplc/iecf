@@ -108,8 +108,7 @@ SPLIT_DATE(EN := run, IN := days[i], YEAR => y, MONTH => m, DAY => d, ENO => ok)
 - **ENO is FALSE when a part does not fit its output** - the year
   into a USINT - besides being wrapped and flagged `CONVERSION`. Unlike a
   block's output, a SPLIT's output has no type of its own: the call picks
-  it, so the narrowing is the call's own work (decided 2026-11-08,
-  florin; [dependencies](../dependencies.md)).
+  it, so the narrowing is the call's own work (decided 2026-11-08; [dependencies](../dependencies.md)).
 
 The harness's `splitenable` case runs these.
 

@@ -719,7 +719,7 @@ impl Parser<'_> {
         text == "INTERNAL"
     }
 
-    /// The specifiers before a name, in any order (OO.md D2): each a
+    /// The specifiers before a name, in any order (docs/design/objects.md D2): each a
     /// word read as one only where another name follows it, so all stay
     /// names elsewhere. `words` are those this place takes; INTERNAL and
     /// PUBLIC before a CLASS's or FUNCTION_BLOCK's name are its

@@ -1,5 +1,5 @@
 //! SFC (Ed.3 6.7) in a PROGRAM or FUNCTION_BLOCK, decided 2026-11-07
-//! (florin; docs/dependencies.md):
+//! (docs/dependencies.md):
 //!
 //! - each scan runs the actions of the active steps first, then tests
 //!   their transitions, as CODESYS and TwinCAT do: a step entered in this

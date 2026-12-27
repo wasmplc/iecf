@@ -30,7 +30,7 @@
 //!
 //! A standard function or conversion joins a chain where it, too, gives a
 //! result that is not finite whenever its argument is not (added
-//! 2026-11-25, florin: "do 1,2,3"): `SQRT`, `LN`, `LOG`, `SIN`, `COS`,
+//! 2026-11-25): `SQRT`, `LN`, `LOG`, `SIN`, `COS`,
 //! `TAN`, `ASIN`, `ACOS` and `ABS` of a REAL or LREAL (C's functions keep
 //! a NaN a NaN, and take an infinity to an infinity or a NaN), and a REAL
 //! converted to an LREAL or back (`iecf_real_raw`: beyond REAL's range,

@@ -187,7 +187,7 @@ typedef struct {
 } iecf_itfimpl_t;
 
 /* A CLASS's or FUNCTION_BLOCK's type as the run knows it, when it has a
-   base or a derived type, or implements an interface (OO.md §4): its
+   base or a derived type, or implements an interface (docs/design/objects.md §4): its
    base's, its name, its table of methods, a structure of function
    pointers the generated C declares (`VT_<NAME>_t`), and the interfaces
    it implements, its bases' and those they extend too, each with its
@@ -416,7 +416,7 @@ static inline int iecf_stopped(iecf_fault_t *f, uint16_t pou, uint32_t line) {
  * real do not stop the task: the value carries on - wrapped, for an
  * integer - and the first is recorded in ctx->flag, its code and, from
  * iecf_noted after the statement, its POU and line, until the platform
- * clears it (PROPOSAL.md §6.3). */
+ * clears it (docs/design/proposal.md §6.3). */
 static inline void iecf_flag(iecf_fault_t *g, uint16_t code) {
     if (g->code == IECF_FAULT_NONE) g->code = code;
 }
@@ -884,7 +884,7 @@ static inline uint64_t iecf_for_end_u(iecf_fault_t *g, uint64_t end, uint64_t hi
 
 /* ---- array indices (Ed.3 6.4.4.5) ---------------------------------------
  * An index's offset from its dimension's lower bound. Out of the bounds
- * it is a fault (PROPOSAL.md §6.3) and gives 0, an element that exists:
+ * it is a fault (docs/design/proposal.md §6.3) and gives 0, an element that exists:
  * the statement is stopped before it stores anything. */
 static inline uint32_t iecf_index(iecf_fault_t *f, int64_t i, int64_t lo, int64_t hi) {
     if (i < lo || i > hi) {
@@ -1033,7 +1033,7 @@ static inline void iecf_heap_start(iecf_heap_t *h, void *data, uint32_t size, ie
     }
 }
 
-/* ---- pointers (the pointers extension, POINTERS.md) ---------------------
+/* ---- pointers (the pointers extension, docs/design/pointers.md) ---------------------
  * CODESYS's POINTER TO anything is an iecf_ptr_t: the variable it was
  * taken in (`obj`, its first byte, and its `size`) - or, `area` 'I', 'Q'
  * or 'M', the whole process image area, found through ctx->image at
@@ -1360,7 +1360,7 @@ static inline IEC_BOOL iecf_ref_eq(iecf_ref_t a, iecf_ref_t b) {
     if (a.area == IECF_AREA_BYTES && a.p != b.p) return 0;
     return (IEC_BOOL)(a.off == b.off && a.bit == b.bit);
 }
-/* `r^`: a NULL reference is a fault (PROPOSAL.md §6.3, as an index out
+/* `r^`: a NULL reference is a fault (docs/design/proposal.md §6.3, as an index out
  * of range), and gives `nowhere`, scratch memory of the program's size
  * for any target, while the statement is stopped before it stores. */
 static inline iecf_ref_t iecf_deref(iecf_fault_t *f, iecf_ref_t r, void *nowhere) {
@@ -1374,7 +1374,7 @@ static inline iecf_ref_t iecf_deref(iecf_fault_t *f, iecf_ref_t r, void *nowhere
  * A variable of an INTERFACE is an iecf_itf_t: the instance it
  * references and that instance's type's table for the interface; NULL
  * when `self` is. An instance whose type implements an interface starts
- * with the pointer to its type (OO.md §4), whatever its type: `self`
+ * with the pointer to its type (docs/design/objects.md §4), whatever its type: `self`
  * read as one finds it. */
 typedef struct {
     void *self;
@@ -1394,7 +1394,7 @@ static inline iecf_itf_t iecf_itf_make(void *self, const void *table) {
     i.table = table;
     return i;
 }
-/* The type of an instance of a type that has one (OO.md §4). */
+/* The type of an instance of a type that has one (docs/design/objects.md §4). */
 static inline const iecf_otype_t *iecf_type_of(const void *self) {
     return *(const iecf_otype_t *const *)self;
 }
@@ -1791,7 +1791,7 @@ static inline CH iecf_##W##schar(iecf_fault_t *g, const C *s, int64_t i) { \
 /* s[i] := c: the character at i replaced; '$00' there ends the string \
    at i, as '$00' ends any string (CODESYS and TwinCAT cut there too). A \
    position not in the string, below 1 or past its end, leaves s as it \
-   is, flagged STRING_POSITION (both decided, florin, 2026-11-09). */ \
+   is, flagged STRING_POSITION (both decided, 2026-11-09). */ \
 static inline void iecf_##W##sput(iecf_fault_t *g, C *s, int64_t i, CH c) { \
     if (i < 1 || (uint64_t)i > iecf_##W##slen(s)) { \
         iecf_flag(g, IECF_FAULT_STRING_POSITION); \
@@ -1977,11 +1977,11 @@ IECF_STRINGS(w, IEC_WCHAR, IEC_WCHAR, IEC_WCHAR)
  * A WSTRING(n) is IEC_WCHAR[n + 1], UTF-16 units then a 0, made by the
  * same functions as STRING's, their names with a w: iecf_wslen,
  * iecf_wconcat ... A WCHAR is one unit; a character above U+FFFF is two
- * in a WSTRING, a surrogate pair, and LEN counts both (decided, florin,
+ * in a WSTRING, a surrogate pair, and LEN counts both (decided,
  * 2026-11-10). A STRING is Latin-1, U+0000-U+00FF: those carry across
  * as they are, both ways (Ed.3 Table 27, rows 1, 3, 6, 8). Any other
  * character is skipped, as Beckhoff's WSTRING_TO_STRING2 and
- * WCHAR_TO_CHAR do, and flagged CONVERSION (decided, florin, 2026-11-10):
+ * WCHAR_TO_CHAR do, and flagged CONVERSION (decided, 2026-11-10):
  * a surrogate pair, one character, skipped whole. */
 static inline int iecf_w_high(IEC_WCHAR u) { return u >= 0xD800u && u <= 0xDBFFu; }
 static inline int iecf_w_low(IEC_WCHAR u) { return u >= 0xDC00u && u <= 0xDFFFu; }
@@ -2542,7 +2542,7 @@ static inline int64_t iecf_str_time(iecf_fault_t *g, const char *s, int ltime) {
  * outside 1970-01-01 .. 2106-02-07-06:28:15, or a difference outside
  * TIME, wraps and is flagged IECF_FAULT_OVERFLOW (g: &ctx->flag), as an
  * integer's overflow is. A DT holds whole seconds: milliseconds coming to
- * it are dropped, rounding down, unflagged (decided 2026-11-07, florin). */
+ * it are dropped, rounding down, unflagged (decided 2026-11-07). */
 #define IECF_DAY_S 86400
 #define IECF_DAY_MS 86400000
 
@@ -2650,7 +2650,7 @@ static inline uint32_t iecf_month_len(uint32_t y, uint32_t m) {
  * 1970-01-01 .. 2106-02-07-06:28:15 gives the type's default value
  * (D#1970-01-01, TOD#00:00:00, DT#1970-01-01-00:00:00), flagged
  * IECF_FAULT_CONVERSION, as CODESYS's DateConcat and PLCnext's
- * CONCAT_LDATE give it (decided 2026-11-08, florin). A DT's millisecond
+ * CONCAT_LDATE give it (decided 2026-11-08). A DT's millisecond
  * is checked, then dropped, as a DT holds whole seconds. A ULINT part
  * above INT64_MAX comes as -1 (iecf_part), out of every range. */
 static inline int64_t iecf_part(uint64_t u) { return u > (uint64_t)INT64_MAX ? -1 : (int64_t)u; }
@@ -2848,7 +2848,7 @@ static inline IEC_TOD iecf_tod_of(iecf_fault_t *g, uint32_t ms) {
  * Each a signed 64-bit count of nanoseconds: LDATE and LDT since
  * 1970-01-01, 1677-09-21-00:12:43.145224192 to 2262-04-11-23:47:16.854775807
  * (an LDATE at midnight, LD#1677-09-22 to LD#2262-04-11), LTOD since
- * midnight. Decided 2026-11-08 (florin; docs/dependencies.md):
+ * midnight. Decided 2026-11-08 (docs/dependencies.md):
  * - an LTOD wraps at midnight, unflagged, as a TOD;
  * - an LDT result outside the range, or a difference outside LTIME, wraps
  *   and is flagged IECF_FAULT_OVERFLOW (iecf_add_LINT, iecf_sub_LINT), as
@@ -3019,7 +3019,7 @@ static inline IEC_LTOD iecf_str_ltod(iecf_fault_t *g, const char *s) {
 }
 
 /* ---- REAL and LREAL (IEEE 754 binary32, binary64) ------------------------
- * Division by zero is a fault, as for integers (PROPOSAL.md §6.3). An
+ * Division by zero is a fault, as for integers (docs/design/proposal.md §6.3). An
  * infinite or NaN result is not: it carries on, as IEEE 754 has it, and
  * is flagged in ctx->flag (docs/c-output.md §5) - code
  * IECF_FAULT_OVERFLOW for an infinity, IECF_FAULT_NAN for a NaN, with

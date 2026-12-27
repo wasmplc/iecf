@@ -24,8 +24,7 @@ standard calls the value Implementer specific, but its own examples
 assume this ("terminates when the value of the variable I reaches 0";
 Table 72's J "will have the value 101"), and CODESYS ("at the end, i
 always will be one step outside the range") and matiec do the same.
-An EXIT leaves the variable where it was. Decided 2026-11-07 (florin,
-[Implementer choices](../dependencies.md#for-the-variable-after-the-loop-ed3-73342)).
+An EXIT leaves the variable where it was. Decided 2026-11-07 ([Implementer choices](../dependencies.md#for-the-variable-after-the-loop-ed3-73342)).
 
 **At the type's limit the loop still ends.** `FOR i := 0 TO 32767` on an
 INT runs 32768 times and stops; its last step wraps i to -32768 and is

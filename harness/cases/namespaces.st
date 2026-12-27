@@ -1,4 +1,4 @@
-(* Namespaces (Ed.3 6.9; NAMESPACES.md), over two files: this one and
+(* Namespaces (Ed.3 6.9; docs/design/namespaces.md), over two files: this one and
    namespaces.d/lib.st, which both add to the namespace Lib (Table 65
    NOTE).
    - Plant's own TON hides the standard one inside Plant (6.9.2

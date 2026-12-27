@@ -1,4 +1,4 @@
-(* Interfaces (Ed.3 6.6.6; OO.md step C): 6.6.6.5.3's ROOM and its
+(* Interfaces (Ed.3 6.6.6; docs/design/objects.md step C): 6.6.6.5.3's ROOM and its
    ROOM_CTRL, which takes any ROOM as an input: a LIGHTROOM, a
    LIGHT2ROOM through THIS in a method of its base (its own overrides
    run), a FullT whose ABSTRACT base HALF implements DAYTIME only, a
@@ -8,7 +8,7 @@
    LIGHTROOM to a REF_TO LIGHT2ROOM; = of interfaces; a FUNCTION taking a
    DIMMED, a ROOM of its own given it; a method with an output and ENO
    through its interface; a method called through a NULL interface
-   (OO.md D8).
+   (docs/design/objects.md D8).
    Worked by hand, the inputs night %IX0.0, pick %IX0.1, stop %IX0.2,
    pct %IB1:
    tick 0, all FALSE, pct 0: room1 day: LIGHT FALSE; room2 through THIS

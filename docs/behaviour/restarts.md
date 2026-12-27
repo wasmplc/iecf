@@ -40,7 +40,7 @@ instance follows its `VAR_GLOBAL` section the same way.
 A RETAIN variable at an address lives in the process image, which is the
 platform's: iecf writes its initial value at a cold start only, and at a
 warm start leaves the bytes as the platform hands them back (decided
-2026-11-12, florin). The platform keeps those bytes of `%M` or `%Q`
+2026-11-12). The platform keeps those bytes of `%M` or `%Q`
 across the restart, as it keeps `ctx->retain`; the symbol table marks
 them `IECF_SYM_RETAIN` with their address. The harness case `retainloc`
 runs one of a program, a global and a block.

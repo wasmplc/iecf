@@ -1306,7 +1306,7 @@ fn a_function_s_in_out_its_copies_and_its_order() {
 
 #[test]
 fn a_method_is_a_function_given_its_instance() {
-    // OO.md step A: `M_<TYPE>__<METHOD>(ctx, self, ...)`, its type's
+    // docs/design/objects.md step A: `M_<TYPE>__<METHOD>(ctx, self, ...)`, its type's
     // variables through `self`, THIS.x as x; a CLASS has no body
     // function; a method can fault, so its call is checked.
     let text = format!(
@@ -1327,7 +1327,7 @@ fn a_method_is_a_function_given_its_instance() {
 
 #[test]
 fn a_derived_type_starts_with_its_base_and_dispatches_through_its_table() {
-    // OO.md step B: the base first in the structure, the root's type
+    // docs/design/objects.md step B: the base first in the structure, the root's type
     // pointer set by each `_init`; THIS.m() of an overridden method read
     // from the table, through a thunk for the override; a call on a named
     // instance direct, its inherited method given the base part.
@@ -1358,7 +1358,7 @@ fn a_derived_type_starts_with_its_base_and_dispatches_through_its_table() {
 
 #[test]
 fn an_interface_is_an_instance_and_its_type_s_table() {
-    // OO.md step C: a type that implements an interface carries its type,
+    // docs/design/objects.md step C: a type that implements an interface carries its type,
     // which lists its table for it; a named instance takes that table, THIS
     // finds it in the type; a call through the interface is checked for
     // NULL (D8) and reads the slot, a thunk to the method.

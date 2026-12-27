@@ -11,7 +11,7 @@
 //!
 //! Which element a short name means, where Ed.3 is silent, is decided
 //! as C#'s using directives, whose wording 6.9.4 follows
-//! (NAMESPACES.md, D2): innermost first - the POU's own variables, then
+//! (docs/design/namespaces.md, D2): innermost first - the POU's own variables, then
 //! what its USINGs bring in; the namespace it is in, then what that
 //! namespace's USINGs bring in; each parent namespace the same; the
 //! global namespace, then the file's USINGs. A namespace's own element
@@ -369,7 +369,7 @@ impl Pass<'_> {
                 Code::Duplicate,
                 span,
                 format!(
-                    "namespace '{name}' has the name of {what} beside it: give one of them another name (NAMESPACES.md D8)"
+                    "namespace '{name}' has the name of {what} beside it: give one of them another name (docs/design/namespaces.md D8)"
                 ),
             );
         }
@@ -1012,7 +1012,7 @@ impl Pass<'_> {
                         }
                         Some((Found::Namespace(k), _)) => {
                             let msg = format!(
-                                "'{}' is a namespace, which holds no variables (Ed.3 6.9.2; NAMESPACES.md D7)",
+                                "'{}' is a namespace, which holds no variables (Ed.3 6.9.2; docs/design/namespaces.md D7)",
                                 self.ns_shown(&k)
                             );
                             self.error(Code::NamespaceAccess, e.span, msg);
@@ -1316,7 +1316,7 @@ mod tests {
             with_lib("n := A.Inner.y + 0; A.Inner := 1;"),
             [
                 "E0028: namespace 'A.Inner' has no 'y'",
-                "E0028: 'A.Inner' is a namespace, which holds no variables (Ed.3 6.9.2; NAMESPACES.md D7)"
+                "E0028: 'A.Inner' is a namespace, which holds no variables (Ed.3 6.9.2; docs/design/namespaces.md D7)"
             ]
         );
         assert_eq!(
@@ -1332,13 +1332,13 @@ mod tests {
         assert_eq!(
             one("NAMESPACE Motor END_NAMESPACE\nFUNCTION_BLOCK Motor END_FUNCTION_BLOCK"),
             [
-                "E0012: namespace 'Motor' has the name of a POU, type or global variable beside it: give one of them another name (NAMESPACES.md D8)"
+                "E0012: namespace 'Motor' has the name of a POU, type or global variable beside it: give one of them another name (docs/design/namespaces.md D8)"
             ]
         );
         assert_eq!(
             one("NAMESPACE A NAMESPACE m END_NAMESPACE FUNCTION m : INT m := 1; END_FUNCTION END_NAMESPACE"),
             [
-                "E0012: namespace 'A.m' has the name of a FUNCTION beside it: give one of them another name (NAMESPACES.md D8)"
+                "E0012: namespace 'A.m' has the name of a FUNCTION beside it: give one of them another name (docs/design/namespaces.md D8)"
             ]
         );
     }

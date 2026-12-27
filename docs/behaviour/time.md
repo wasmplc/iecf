@@ -28,7 +28,7 @@ positive.
 A TIME becomes an LTIME without a conversion function (Ed.3 Figure 11),
 exactly. LTIME_TO_TIME drops what is below a millisecond, rounding down,
 unflagged; an LTIME beyond TIME gives `T#0s`, flagged `CONVERSION`
-(decided 2026-11-08, florin; [LDATE, LTOD and LDT](long-dates.md)).
+(decided 2026-11-08; [LDATE, LTOD and LDT](long-dates.md)).
 
 <!-- checked -->
 | Expression | Type | Result | Flag | Note |

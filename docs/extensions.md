@@ -20,7 +20,7 @@ make it so.
 ## What is an extension
 
 Each construct is placed by three questions, asked in order (decided
-2026-11-18, florin):
+2026-11-18):
 
 1. **Does Ed.3 define it - in its text, a feature table or its grammar
    - and say what it does?** Then it is iecf's, always on, and does
@@ -53,8 +53,7 @@ Code written for one family of tools uses many of its extensions at
 once. A pack switches several on by one name, given wherever an
 extension's is: `--extension codesys` on the command line, an
 `extension codesys` line in a harness case, `iecf_extension` in the
-WebAssembly build (decided 2026-11-18, florin: "a flag that defines an
-extension pack").
+WebAssembly build (decided 2026-11-18).
 
 | pack | for | extensions |
 |---|---|---|
@@ -123,7 +122,7 @@ still E0025.
 complete their `AT %I*` addresses this way: there is no textual
 `CONFIGURATION`, tasks call PROGRAMs by name. (Beckhoff TwinCAT has no
 `VAR_CONFIG` at all; it links `%I*` variables in its I/O configuration,
-outside the source text, which iecf does not read: PROPOSAL.md §2b.)
+outside the source text, which iecf does not read: docs/design/proposal.md §2b.)
 
 **To make a program portable.** Write a `CONFIGURATION` with a resource,
 its tasks and a program instance per PROGRAM, and move the entries into
@@ -155,7 +154,7 @@ flagged and its statement left undone, as `REAL_TO_DINT`'s
 **Why.** CODESYS, Beckhoff TwinCAT and Siemens convert a TIME to and
 from integers counting milliseconds (`TIME_TO_DWORD(T#5m)` is 300000 in
 TwinCAT), and CODESYS has `TIME_TO_REAL` and `TIME_TO_LREAL` counting
-the same (decided 2026-11-18, florin: milliseconds for the reals too,
+the same (decided 2026-11-18: milliseconds for the reals too,
 one unit for every number). Programs written for them use these. Not
 every vendor agrees: matiec and logi.CAD 3 count seconds, with the
 fraction in a real (`TIME_TO_REAL(T#1s500ms)` is 1.5 there), Panasonic
@@ -183,8 +182,7 @@ but 0: `BYTE_TO_BOOL(BYTE#2)` is TRUE, where Table 25's rightmost bit
 would make it FALSE. Integers to BOOL stay refused.
 
 **Why.** CODESYS and Beckhoff TwinCAT have these conversions and give
-TRUE for any value but 0; programs written for them use them (decided,
-florin, 2026-11-08: PROPOSAL.md §6.8).
+TRUE for any value but 0; programs written for them use them (decided, 2026-11-08: docs/design/proposal.md §6.8).
 
 **To make a program portable.** Write what is meant: `b <> 0` for any
 bit set, `b.0` (Ed.3 6.5.3, bit access) for the rightmost bit.
@@ -208,8 +206,7 @@ is E0011 and `REF=` is E0005.
 - `r REF= THIS^` (with codesys-oo, which reads `THIS^` as `THIS`) binds
   it to the own instance, which lives as long as the variables of it
   `REF()` takes; Ed.3's `REF(THIS)` is taken the same
-  ([E0026](errors/E0026.md); decided 2026-11-21, florin: "research then
-  fix!"). A method whose result is a REFERENCE TO is called for its
+  ([E0026](errors/E0026.md); decided 2026-11-21). A method whose result is a REFERENCE TO is called for its
   effect, `sb.Clear();`, its result left, or called on in turn,
   `sb.Append('a').Append('b')` as TcOpen's StringBuilder is: the
   result held, checked as a REFERENCE TO is where it is used (an
@@ -226,7 +223,7 @@ is E0011 and `REF=` is E0005.
   order: `F(r := x)`, `F(x)` (in order since 2026-11-19).
 - No vendor page found says what a call that does not pass such an
   input does, nor shows `r.f`, `r[i]` or `r(...)` through a REFERENCE
-  TO; both are as above, inferred from the rest (decided, florin,
+  TO; both are as above, inferred from the rest (decided,
   2026-11-09).
 - An unbound REFERENCE TO used is a fault, `IECF_FAULT_NULL`, as a NULL
   `REF_TO` dereferenced is ([dependencies](dependencies.md),
@@ -242,8 +239,8 @@ In the C, a REFERENCE TO is the same `iecf_ref_t` as a `REF_TO`
 `r := REF(x)`. The symbol table names its type `REFERENCE TO T`.
 
 **Why.** Programs written for CODESYS and TwinCAT use REFERENCE TO for
-what Ed.3 does with `REF_TO` (decided, florin:
-PROPOSAL.md §5 step 3).
+what Ed.3 does with `REF_TO` (decided:
+docs/design/proposal.md §5 step 3).
 
 **To make a program portable.** Declare `r : REF_TO T`, write
 `r := REF(x)` for `r REF= x`, `r := NULL` for `r REF= 0`,
@@ -273,7 +270,7 @@ namespace the code is in and every USING (C#'s `global::`).
 
 **Why.** Example 2 of Ed.3 6.9.2 declares a namespace's own TON, "an
 implementation of TON with a new name"; inside that namespace the
-standard TON is then out of reach (NAMESPACES.md, D4).
+standard TON is then out of reach (docs/design/namespaces.md, D4).
 
 **To make a program portable.** Give the namespace's own element
 another name, so the standard one is reached by its short name.
@@ -298,7 +295,7 @@ of its own: `TO_BIG_ENDIAN(DT#1970-01-02-00:00:00)` is
 **Why.** PLCnext's `TO_BIG_ENDIAN` takes ANY_DURATION, and logi.CAD 3's
 DATE, TOD and DT, which "IEC does not demand"; a program that sends a
 timestamp over a big-endian protocol as it is held uses them so
-(decided 2026-11-17, florin; an extension since 2026-11-18).
+(decided 2026-11-17; an extension since 2026-11-18).
 
 **To make a program portable.** Lay the value over a bit string of its
 size in a structure with relative locations, `STRUCT OVERLAP v AT %B0 :
@@ -335,12 +332,12 @@ the POU, its initial values given again, as every temporary variable
 is: a timer there starts again at each call. It reaches the globals of the instance or resource
 that is running ([Implementer choices](dependencies.md#several-configurations-and-the-scope-of-globals-ed3-6522-681)).
 An instance of a class or of a block with methods, a base or a derived
-one (OO.md D11), is declared there too, set up at each call
+one (docs/design/objects.md D11), is declared there too, set up at each call
 with its type's methods, as TwinCAT has it: it "re-initializes all
 variables and function blocks, which you have declared in a method,
 with each call of the method"
 ([Object Method](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2530307467.html))
-(added 2026-11-24, florin: "go with recommendations"; TcOpen declares
+(added 2026-11-24; TcOpen declares
 one in a method 17 times, `_signalInfo : TcoSignalInfo`). An array or
 a structure holding one stays [E0031](errors/E0031.md) there. The
 harness case `codesysobjcopy` calls a derived one's method through
@@ -834,7 +831,7 @@ the result is IN's type.
 - **SHL, ROL, ROR** work on the integer's two's complement, of its
   width: `SHL(INT#16384, 1)` is -32768, `ROL(INT#-32768, 1)` is 1. A
   shift is no arithmetic: a bit into or out of the sign is not flagged.
-- **SHR keeps a signed integer's sign** (decided 2026-11-19, florin):
+- **SHR keeps a signed integer's sign** (decided 2026-11-19):
   the bits it frees take the sign bit's value, so `SHR(INT#-8, 1)` is
   -4 and `SHR(INT#-7, 1)` -4 (a division by 2^N rounded down), and by
   the width or more a negative value gives -1, any other 0.
@@ -927,15 +924,14 @@ block's input, a result, an initial value - converted as the explicit
   gives 16777216.0;
 - an LREAL where a REAL is wanted is rounded to the nearest REAL, as
   LREAL_TO_REAL, one beyond REAL's range infinite and flagged
-  (added 2026-11-25, florin: "1. ok": TcOpen's `_price := Price`, a
+  (added 2026-11-25: TcOpen's `_price := Price`, a
   REAL from an LREAL property, `TcoBytesToReal := _retval` of an
   LREAL, and a DINT given to `inValue : REAL`).
 
 An untyped integer literal outside the integer or bit string type it
 goes into keeps its low bits, as a conversion of a typed one would:
 `u := -1` of a UINT is 65535, `s := 200` of a SINT -56; unflagged, the
-warning saying it where it is written (added 2026-11-25, florin: "1.
-ok": TcOpen's `_testId := -1` of a ULINT and
+warning saying it where it is written (added 2026-11-25: TcOpen's `_testId := -1` of a ULINT and
 `_theOrderOfThePreviouslyExecutedStep := -1` of a UINT; neither vendor's
 pages say what such a literal becomes). One beside an operator's
 operand is literal-widening's, not this.
@@ -944,7 +940,7 @@ A ULINT (or an LWORD, under bit-string-arithmetic) and a signed integer
 - which no type holds both of, where INT and UINT compare in DINT - are
 compared by their values: `u > i` is TRUE for any ULINT `u` and a
 negative `i`, where Ed.3 has no comparison of the two
-([E0014](errors/E0014.md)) (added 2026-11-25, florin: "1. ok": TcOpen's
+([E0014](errors/E0014.md)) (added 2026-11-25: TcOpen's
 tests compare a ULINT cycle counter with an INT 8 times, `_plcCycleCounter
 >= _reqStep + 7`; neither vendor's pages say how they compare them).
 
@@ -1024,7 +1020,7 @@ standard's data types, functions and function blocks are keywords that
 "shall not be used for any other purpose, for example, variable names"
 (6.1.3; Ed.2 Table C.2). iecf refuses a variable named as a TYPE, a
 FUNCTION_BLOCK, a CLASS, an INTERFACE or a PROGRAM, so that a name
-means one thing (decided 2026-11-14, florin): without the extension,
+means one thing (decided 2026-11-14): without the extension,
 [E0012](errors/E0012.md); one named as a standard function block or
 function, [E0018](errors/E0018.md). Both name the extension.
 
@@ -1053,8 +1049,7 @@ DAY_OF_WEEK), which E0018 keeps out with or without it.
 A method's variable may also be named as a variable of its type - the
 block's, a base's - which Ed.3 6.6.5.4.3 rule 10 refuses
 ([E0012](errors/E0012.md)). In the method the name is the method's
-own; `THIS^.x` is the type's (decided 2026-11-23, florin: "A, a new
-extension, 1 commit"). CODESYS: "Local variables of a method" are
+own; `THIS^.x` is the type's (decided 2026-11-23). CODESYS: "Local variables of a method" are
 looked up before "Local variables in the function block, program, or
 function, and in any base function blocks", and "The `THIS` pointer
 be used to uniquely access variables in a function block, even if a
@@ -1103,7 +1098,7 @@ for them relies on it - with Ed.3's meaning it compiles unchanged and
 gives other numbers, silently. The OSCAT BASIC library calls them in 33
 objects (`HOUR_TO_TIME := DWORD_TO_TIME(REAL_TO_DWORD(IN * 3600000))`);
 its own CHK_REAL says it avoids REAL_TO_DWORD for the bits because it
-"treats dword as a number on many systems". Decided 2026-11-19, florin:
+"treats dword as a number on many systems". Decided 2026-11-19:
 the extension in the pack, and the warning.
 
 **To make a program portable.** Write the conversion through the
@@ -1133,8 +1128,7 @@ undefined behaviour ([Pointers](behaviour/pointers.md)):
   variable (`IECF_FAULT_INDEX`, `IECF_FAULT_NULL`), the bytes in the
   platform's order, another type through a pointer allowed.
 - `p[i]`, the pointer indexed: `(p + i * SIZEOF(T))^`, as CODESYS and
-  TwinCAT have it, one index, checked as `p^` is (decided 2026-11-22,
-  florin). The harness case `pointerindex` reads, writes, moves and
+  TwinCAT have it, one index, checked as `p^` is (decided 2026-11-22). The harness case `pointerindex` reads, writes, moves and
   overruns one.
 - `p + n`, `p - n` in bytes; `p - q`, a DINT, and `<`, `<=`, `>`, `>=`
   of two pointers into one variable (into two, `IECF_FAULT_POINTER`);
@@ -1151,14 +1145,14 @@ undefined behaviour ([Pointers](behaviour/pointers.md)):
   one declaring it, every block derived from it, and as a part of an
   instance anywhere - it is kept, warned [W0018](errors/W0018.md): it
   is never read through, though it may compare equal to a pointer to a
-  later variable at the same place (decided 2026-11-25, florin: "3 b";
+  later variable at the same place (decided 2026-11-25;
   TcOpen's TcoSignalInfo remembers so which signal it last looked up).
 - No number is an address: a number to a pointer, and a pointer to
   DWORD, `__XWORD` or PVOID, is refused ([E0013](errors/E0013.md)). A
   pointer converts to a ULINT or an LWORD, one way only, warned
   [W0017](errors/W0017.md): a number naming the place it points at, 0
   for NULL, to compare as an identity, as TcOpen does with
-  `_Identity := ADR(THIS^)` (decided 2026-11-25, florin: "4 b", which
+  `_Identity := ADR(THIS^)` (decided 2026-11-25, which
   takes back the pointer-to-number half of 2026-11-19's rule). So are
   function pointers, and `CheckPointer` means nothing special (iecf
   checks every use itself). `__NEW` and `__DELETE` are their own
@@ -1178,7 +1172,7 @@ order), `ADR` of a bit.
 "POINTER TO", "ADR", "SIZEOF"; Beckhoff InfoSys the same), and code
 written for them uses them: 74 objects of the OSCAT BASIC library walk
 strings, pass arrays of any length, clear buffers through them. PLCnext
-has none, Siemens VARIANT and REF_TO. Decided 2026-11-19, florin:
+has none, Siemens VARIANT and REF_TO. Decided 2026-11-19:
 build them, checked ("there may be some programmers wanting those"),
 with the recommendations of [Pointers: the proposal](design/pointers.md).
 
@@ -1194,7 +1188,7 @@ a DT and their long forms (ADD_TOD_TIME, ADD_DT_TIME, ...), not a DATE:
 `d + T#1d` is [E0014](errors/E0014.md), naming the extension.
 
 **The extension.** `DATE + TIME` and `DATE - TIME` give a DATE, moved by
-the TIME, which must be **whole days** (decided 2026-11-19, florin):
+the TIME, which must be **whole days** (decided 2026-11-19):
 - a literal of no whole day, `d + T#12h`, is [E0020](errors/E0020.md);
 - a variable's, as the program runs, is flagged `IECF_FAULT_CONVERSION`
   and its statement left undone, as a real too big for its integer is;
@@ -1223,7 +1217,7 @@ naming the extension.
 
 **The extension.** A call of a FUNCTION, a standard function, a function
 block instance or a method may give its first arguments in order and
-the rest by name (decided 2026-11-19, florin):
+the rest by name (decided 2026-11-19):
 - those in order go to the first parameters as declared, EN and ENO
   apart, an output among them taken as `=>` takes it;
 - those by name follow every one in order: `F(b := 2, 1)` is E0016;
@@ -1260,7 +1254,7 @@ in order.
 extension.
 
 **The extension.** `a := b := c := v;` is read right to left as
-`c := v; b := c; a := b;` (decided 2026-11-19, florin):
+`c := v; b := c; a := b;` (decided 2026-11-19):
 - each inner target is assigned, then read back, so each assignment
   has its own target's type: with `x : INT`, `r := x := 7 / 2` gives `x`
   3 and `r` 3.0; `y := s := 300` with `s : SINT` is
@@ -1299,7 +1293,7 @@ instead: `JMP again;` and `again:` in ST are [E0005](errors/E0005.md),
 naming the extension.
 
 **The extension.** `name:` marks the statement after it, and `JMP name;`
-goes there (decided 2026-11-19, florin):
+goes there (decided 2026-11-19):
 - a JMP goes to a label of its own statement list or of one around it,
   in the same body (a POU's, an action's): backward or forward, out of a
   loop, an IF or a CASE, never into one it is not in
@@ -1341,7 +1335,7 @@ too: `END_IF;`, `END_CASE;`, `END_FOR;`, `END_WHILE;`, `END_REPEAT;`
 the extension.
 
 **The extension.** The `;` after END_IF, END_CASE, END_FOR, END_WHILE
-and END_REPEAT may be left out (decided 2026-11-20, florin). Each of
+and END_REPEAT may be left out (decided 2026-11-20). Each of
 those keywords ends its statement, so the next one reads the same with
 the `;` or without it. Any other statement keeps its `;`: `x := 1`
 before the next line is still E0005, as is END_STRUCT's (that one is
@@ -1364,17 +1358,17 @@ CODESYS forum calls it "needless" after END_IF
 (`THIS.x`, `SUPER.m()`, `SUPER()` for the base's body; Ed.3 6.6.5.7,
 6.6.7.2.9); a method that replaces its base's is written OVERRIDE
 (6.6.5.5.3); a method with no access specifier is PROTECTED (6.6.5.9).
-iecf holds to all three ([objects](behaviour/objects.md), OO.md D1 and
+iecf holds to all three ([objects](behaviour/objects.md), docs/design/objects.md D1 and
 D6): `THIS^` is [E0014](errors/E0014.md), a method of its base's name
 without OVERRIDE [E0031](errors/E0031.md), calling one with no specifier
 from outside [E0030](errors/E0030.md) - each naming the extension.
 
 **The extension.** CODESYS's spellings are read as Ed.3's, before
-anything is checked (decided 2026-11-20, florin):
+anything is checked (decided 2026-11-20):
 - `THIS^` and `SUPER^` are `THIS` and `SUPER`: `THIS^.x`, `THIS^.m()`,
   `SUPER^.m()`, and `SUPER^()`, the base's body; in a variable's
   initial value too, `d : S := (Parent := THIS^)`, an interface given
-  the instance (added 2026-11-22, florin: "go"; TcOpen gives its
+  the instance (added 2026-11-22; TcOpen gives its
   structures their parent so, 6 times). The instance's type is set
   before any of its values, so through that interface a derived
   block's methods run (docs/c-output.md); the harness case
@@ -1386,21 +1380,21 @@ anything is checked (decided 2026-11-20, florin):
   or not - with all an override's rules: the same signature, not a FINAL
   one;
 - a method of the block or of a base called bare in the block's body or
-  methods, `Step(...)`, is `THIS.Step(...)` (OO.md D3), unless a variable
+  methods, `Step(...)`, is `THIS.Step(...)` (docs/design/objects.md D3), unless a variable
   there has its name - dynamically bound as THIS's calls are (added
-  2026-11-20, florin: "go"; TcOpen calls so about 1100 times);
+  2026-11-20; TcOpen calls so about 1100 times);
 - an interface compared with 0, `itf <> 0` or `itf = 0`, is compared
   with NULL: CODESYS's interfaces are pointers, and Beckhoff tests one
   so, "IF iSample <> 0 THEN"
   ([__ISVALIDREF](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529165707.html))
-  (added 2026-11-20, florin: "build ... interface <> 0"; TcOpen tests
+  (added 2026-11-20; TcOpen tests
   its parent so, `_Parent <> 0 AND_THEN _Parent.Context <> 0`).
 - the literal 0 given to an interface is its NULL: `itf := 0`, `VAR itf
   : I := 0; END_VAR`, an input given 0, a FUNCTION's or method's result
   set to 0 - where Ed.3 writes NULL. CODESYS: "Until the first
   assignment, the variable contains the value `0`"
   ([Implementation of an Interface](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_implementing_interface.html))
-  (decided 2026-11-23, florin: "go with a"; TcOpen initialises 18
+  (decided 2026-11-23; TcOpen initialises 18
   interfaces so, `_drive : ITcoDriveSimple := 0`, and sets one,
   `THIS^._s.Observer := 0`). Any other number, a typed `INT#0`, or a
   variable holding 0 stays [E0013](errors/E0013.md). The harness case
@@ -1408,7 +1402,7 @@ anything is checked (decided 2026-11-20, florin):
 
 - a method or property of an INTERFACE may be written PUBLIC, which it
   is, and FINAL, which has no effect: an implementing type's method
-  still overrides its base's (added 2026-11-22, florin: "go"; TcOpen
+  still overrides its base's (added 2026-11-22; TcOpen
   writes `METHOD PUBLIC Debug` 16 times, `PROPERTY PUBLIC` twice,
   `METHOD PUBLIC FINAL StepIn` 4 times, 23 errors). CODESYS's interface
   pages give a prototype no specifier
@@ -1420,14 +1414,14 @@ anything is checked (decided 2026-11-20, florin):
 - an instance of a class or of a block with methods, a base or a
   derived one, is copied with `:=` from one of its own type, and is an
   input, given one of its own type: the bytes copied, as CODESYS's and
-  TwinCAT's (added 2026-11-24, florin: "go with recommendations";
+  TwinCAT's (added 2026-11-24;
   TcOpen copies 10 so, `_content := inoContent`, and takes
   `inSignalInfo : TcoSignalInfo` as an input once). A copy takes all
   the source has, the interfaces and references it holds with it - a
   `TcoObject`'s parent among them. A derived one into a base-typed
   variable or input, which would cut its derived part and keep its
   methods, an output, and an array or a structure holding one stay
-  [E0031](errors/E0031.md) (OO.md D11). Neither vendor's
+  [E0031](errors/E0031.md) (docs/design/objects.md D11). Neither vendor's
   pages say what the copy does; TwinCAT compiles it. The harness case
   `codesysobjcopy` copies one directly, through a `REFERENCE TO` and
   as an input.
@@ -1438,8 +1432,7 @@ anything is checked (decided 2026-11-20, florin):
   methods and properties", and "If a function block contains an
   abstract method or property, it must itself be abstract"
   ([ABSTRACT concept](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/6413748235.html))
-  - the rule one way only (added 2026-11-24, florin: "go with
-  recommendations"; TcOpen has 11, `TcoObject`, `TcoStateBase`, the
+  - the rule one way only (added 2026-11-24; TcOpen has 11, `TcoObject`, `TcoStateBase`, the
   robotics tasks). An instance of one other than a `VAR_IN_OUT` stays
   [E0031](errors/E0031.md). The harness case `codesysabstract` calls a
   derived one's override through a reference to its base.
@@ -1455,7 +1448,7 @@ anything is checked (decided 2026-11-20, florin):
   keeps what the last call bound (an in-out is held as a pointer in
   the instance, as TwinCAT's), and one never bound is a fault `NULL`
   before the body's statement that uses it, as a NULL reference's
-  (OO.md D8) (added 2026-11-24, florin: "go with recommendations";
+  (docs/design/objects.md D8) (added 2026-11-24;
   TcOpen gives its `TcoCylinderMoveTask`, which adds
   `MoveToPositionSignal`, as a `REFERENCE TO TcoTask` 4 times, and calls
   its methods only). Neither vendor's pages say what such a call
@@ -1463,7 +1456,7 @@ anything is checked (decided 2026-11-20, florin):
   base, bound and never bound.
 - a FUNCTION_BLOCK's or CLASS's IMPLEMENTS may name an interface twice,
   `IMPLEMENTS I, I`, which counts once, warned
-  [W0019](errors/W0019.md) (decided 2026-11-25, florin: "1 b"; TcOpen's
+  [W0019](errors/W0019.md) (decided 2026-11-25; TcOpen's
   `TcoInputDialog` names `ITcoInputDialogAnswer` twice). Ed.3's list of
   IMPLEMENTS errors (6.6.6.4) does not name it, and no vendor page
   found says; TwinCAT compiles it. An INTERFACE's EXTENDS naming one
@@ -1486,7 +1479,7 @@ output",
 TwinCAT the same. TcOpen, a TwinCAT 3 framework, has 1796 methods, 865
 without a specifier, OVERRIDE written nowhere, `THIS^` 2811 times and
 `SUPER^` 8429. Siemens SIMATIC AX writes OVERRIDE; PLCnext has no
-inheritance (OO.md §2).
+inheritance (docs/design/objects.md §2).
 
 **To make a program portable.** `THIS.` and `SUPER.`, OVERRIDE on each
 override, an access specifier on each method, and `THIS.m()` for a
@@ -1501,13 +1494,12 @@ extension.
 
 **The extension.** A FUNCTION_BLOCK's plain `VAR` variable, its own or
 a base's, may be **read** through an instance, as an output is, and
-each read is warned, [W0012](errors/W0012.md) (decided 2026-11-20,
-florin). A method of an internal instance may be called through it,
+each read is warned, [W0012](errors/W0012.md) (decided 2026-11-20). A method of an internal instance may be called through it,
 `a.inner.m()`, the instance read to call it, as TcOpen calls
 `THIS^.DriveRef._movementState.Restore()` and TwinCAT compiles it
-(florin, 2026-11-20). An internal instance itself may be called through
+(2026-11-20). An internal instance itself may be called through
 it too, `a.inner(in := x, out => y)`, its body run with the inputs the
-call gives, warned so (decided 2026-11-23, florin: "go"): TcOpen calls
+call gives, warned so (decided 2026-11-23): TcOpen calls
 `_inspectorTask._failTimer(IN := TRUE, PT := ...)`, a TON in its task's
 VAR, and its tests `_to_A._sut_A()`, and TwinCAT compiles them, though
 Beckhoff's and CODESYS's help speak of reading only (it was E0010 until
@@ -1543,7 +1535,7 @@ naming the extension.
 
 **The extension.** A FUNCTION_BLOCK, a CLASS or an INTERFACE declares a
 property, among its methods, as CODESYS's text form writes it (decided
-2026-11-20, florin):
+2026-11-20):
 
 ```
 PROPERTY PUBLIC Speed : INT
@@ -1576,7 +1568,7 @@ END_PROPERTY
   called and `v` written where it references, as `Ref := value` "writes
   the value `value` to the location where the reference points to"
   ([REFERENCE TO](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_datatype_reference.html))
-  (decided 2026-11-23, florin: "go"; TcOpen assigns 21 so,
+  (decided 2026-11-23; TcOpen assigns 21 so,
   `_tcoInspectorDialogue.HideOverride := TRUE` of `PROPERTY
   HideOverride : REFERENCE TO BOOL`). A SET, where there is one, is
   called instead; a `REF_TO` or `POINTER TO` is written through its
@@ -1587,7 +1579,7 @@ END_PROPERTY
   [E0015](errors/E0015.md).
 - An INTERFACE's property accessor may hold an empty `VAR ... END_VAR`,
   which declares nothing: TwinCAT's exports write one in an interface's
-  GET (added 2026-11-24, florin: "go with recommendations"; TcOpen's
+  GET (added 2026-11-24; TcOpen's
   `ITcoEthercatMasterDevice` 3 times). A prototype has "no temporary
   variables" (Ed.3 6.6.6.3), and TwinCAT: "You cannot declare variables
   within an interface"
@@ -1614,13 +1606,13 @@ VAR_OUTPUT.
 ## method-in-outs: a method reaches its block's VAR_IN_OUT, as CODESYS lets it with a warning, warned
 
 **The standard.** A method reaches its block's variables, but not its
-VAR_TEMP nor its VAR_IN_OUT (Ed.3 6.6.7.2.3; OO.md): an in-out is bound
+VAR_TEMP nor its VAR_IN_OUT (Ed.3 6.6.7.2.3; docs/design/objects.md): an in-out is bound
 by a call of the block, and a method is called on its own.
 [E0010](errors/E0010.md), naming the extension.
 
 **The extension.** A method of a FUNCTION_BLOCK reaches its block's
 VAR_IN_OUT, its own type's or a base's, and each use is warned,
-[W0013](errors/W0013.md) (decided 2026-11-20, florin):
+[W0013](errors/W0013.md) (decided 2026-11-20):
 - it is the variable the block's **last call** bound;
 - a method called before any call of its block has nothing bound: a
   statement using such an in-out checks it first, and stops with a NULL
@@ -1636,8 +1628,7 @@ VAR_IN_OUT, its own type's or a base's, and each use is warned,
   ([Beckhoff](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529165707.html)),
   and an in-out is "always valid" there
   ([REFERENCE](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529458827.html));
-  TwinCAT compiles it, and TcOpen does so 547 times (decided 2026-11-20,
-  florin: "go"). The block's own body may test one too, its own or a
+  TwinCAT compiles it, and TcOpen does so 547 times (decided 2026-11-20). The block's own body may test one too, its own or a
   base's, as TcOpen's tasks do (TRUE there: the call running the body
   bound it). A FUNCTION's or method's own in-out has no such test;
 - a call of the block binding such an in-out - one some method of the
@@ -1652,7 +1643,7 @@ VAR_IN_OUT, its own type's or a base's, and each use is warned,
   instance. A method giving its own in-out to such a method keeps it
   too, and so on through the calls; a call of a method that an
   override or an interface's type may run counts if any of them keeps
-  it (decided 2026-11-25, florin: "2 b"). TcOpen's
+  it (decided 2026-11-25). TcOpen's
   `TcoState_WaveformSequence.RunWithManualRestore(VAR_IN_OUT Value)`
   gives `Value` to its `_TcoTask_Transition_1`, whose methods use it
   in later cycles; its one caller gives a variable of its block.
@@ -1660,7 +1651,7 @@ VAR_IN_OUT, its own type's or a base's, and each use is warned,
   `REFERENCE TO` that outlives the call - a VAR of the instance, a
   global - is kept the same way, each call of the method checked,
   where Ed.3 refuses a reference to a method's variable
-  ([E0026](errors/E0026.md); added 2026-11-25, florin: "2 b"). TcOpen's
+  ([E0026](errors/E0026.md); added 2026-11-25). TcOpen's
   `TcoInspector.UpdateComprehensiveResult(VAR_IN_OUT inoResult)` keeps
   `_refOverallResult REF= inoResult` and writes through it in later
   cycles; its callers give variables of their blocks. `REF(x)` of one,
@@ -1694,7 +1685,7 @@ method named FB_init is a method like any other.
 
 **The extension.** A FUNCTION_BLOCK's method `FB_init : BOOL`, whose
 first inputs are `bInitRetains : BOOL` and `bInCopyCode : BOOL`, is
-called as each of its instances is set up (decided 2026-11-20, florin):
+called as each of its instances is set up (decided 2026-11-20):
 - after the instance's own initial values, and after its instances' set-up,
   at the end of the set-up of the PROGRAM or FUNCTION_BLOCK declaring it;
 - `bInitRetains` TRUE at a cold start, FALSE at a warm one; `bInCopyCode`
@@ -1709,7 +1700,7 @@ called as each of its instances is set up (decided 2026-11-20, florin):
   in their order, and may add some after them - "you can add further
   parameters" (CODESYS); its own names for them are its own, as TwinCAT
   takes TcOpen's `Parent` for its base's `ParentObject` (decided
-  2026-11-23, florin: "go"). An argument given by place reaches each
+  2026-11-23). An argument given by place reaches each
   type's by place, one given by name only the types that have that
   name. Fewer inputs, another type or another order is
   [E0031](errors/E0031.md), saying so;
@@ -1720,7 +1711,7 @@ OF T(THIS^)` as TcOpen's, has each element's FB_init chain called, in
 index order (row by row, the last index the fastest; an array of arrays
 so too), the same arguments given each, `THIS` the instance declaring
 the array; with no arguments, each element's with the two flags only
-(decided 2026-11-23, florin: "go"). The arguments are checked once, for
+(decided 2026-11-23). The arguments are checked once, for
 the array. TwinCAT's arguments for each element, `ARRAY[1..2] OF
 T[(k := 4), (k := 7)]`, are not taken yet ([E0009](errors/E0009.md),
 saying so): TcOpen does not use them. Before this, such an array was
@@ -1766,7 +1757,7 @@ reuses another by a field of its type. `TYPE X EXTENDS Base : STRUCT` is
 **The extension.** A structure may extend another, `TYPE X EXTENDS Base
 : STRUCT ... END_STRUCT`: its fields are its base's, at any depth, the
 farthest base's first, then its own, each with its initial value
-(decided 2026-11-20, florin: "go"). It is then a structure as any other:
+(decided 2026-11-20). It is then a structure as any other:
 a field of a base's name again is [E0012](errors/E0012.md), a base that
 is no structure (or itself) [E0011](errors/E0011.md). An X is not a Base
 for assignment or as an input: copy the fields. With struct-blocks an X binds a `REFERENCE TO Base`. The harness case
@@ -1776,7 +1767,7 @@ An X is given to a `VAR_IN_OUT` of its base's type, at any depth: a
 block's, a FUNCTION's, a method's, as a derived instance is given to
 an in-out of its base's (Ed.3 6.6.8). The in-out is X's part of that
 type, the fields it inherited; what is written through it is X's
-(decided 2026-11-23, florin: "B"). A base given to an X's in-out, or a
+(decided 2026-11-23). A base given to an X's in-out, or a
 structure of the same fields not declared to extend it, stays
 [E0013](errors/E0013.md). In C an X's structure starts with its
 base's, `T_<BASE> base;`, its inherited fields reached through it,
@@ -1817,7 +1808,7 @@ keyword of the standard: where no section can begin it stays a name.
 **The extension.** `VAR_STAT ... END_VAR` in a FUNCTION, a function
 block, a class, a PROGRAM or a method declares variables that exist
 once for that POU, however many instances it has, and keep their
-values from one call to the next (decided 2026-11-20, florin: "go").
+values from one call to the next (decided 2026-11-20).
 Each is written, before the check, as a global variable named by its
 POU's whole path, `T.x` (a method's `T.M.x`), set up as any global is
 when the program starts, and declared `VAR_EXTERNAL` in its POU, whose
@@ -1859,8 +1850,7 @@ are [E0005](errors/E0005.md), naming the extension.
 
 **The extension.** `a AND_THEN b` is TRUE when both are, `b` evaluated
 only when `a` is TRUE; `a OR_ELSE b` is TRUE when either is, `b`
-evaluated only when `a` is FALSE (decided 2026-11-20, florin: "build
-AND_THEN/OR_ELSE"). They take BOOLs, and rank as AND and OR do. What `b`
+evaluated only when `a` is FALSE (decided 2026-11-20). They take BOOLs, and rank as AND and OR do. What `b`
 does is not done when it is skipped: a call is not made, a division not
 faulted, a NULL not dereferenced - `itf <> NULL AND_THEN itf.Ready()`,
 `d <> 0 AND_THEN x / d > 1`. Anywhere an expression is: an assignment,
@@ -1898,8 +1888,7 @@ extension, and X is public.
 **The extension.** `TYPE INTERNAL X : ...` makes the types of that TYPE
 section INTERNAL as a POU is: seen inside its namespace and those in
 it, and anywhere else [E0028](errors/E0028.md). `TYPE PUBLIC` is what a
-type is anyway (decided 2026-11-20, florin: "build ... TYPE
-INTERNAL"). A library given with `--library` is a namespace, so an
+type is anyway (decided 2026-11-20). A library given with `--library` is a namespace, so an
 INTERNAL type of it is the library's own, as in CODESYS; outside any
 namespace INTERNAL changes nothing, as for a POU.
 
@@ -1924,7 +1913,7 @@ stays a name.
 FUNCTION_BLOCK or CLASS, or in a property's GET or SET, declares
 variables of the method kept in its instance: one for each instance,
 set up once with it, its initial value then, and not reset when the
-method is called again (decided 2026-11-20, florin: "go"). Each is
+method is called again (decided 2026-11-20). Each is
 written, before the check, as a VAR of the block named by the block's
 and method's path, `T.M.x` (in the C `T__M__X`), and the method's uses
 of `x` are that variable's; a block extending T has it as it has T's
@@ -1956,7 +1945,7 @@ block, named for its method.
 
 **The extension.** A FUNCTION's, method's or FUNCTION_BLOCK's
 `VAR_INPUT x : ANY` takes a value of any type, and is, as CODESYS
-passes it, a structure (decided 2026-11-20, florin: "go"):
+passes it, a structure (decided 2026-11-20):
 
 ```
 x.TypeClass : __SYSTEM.TYPE_CLASS;   (* what the value is *)
@@ -2001,7 +1990,7 @@ wanted, [E0032](errors/E0032.md).
 
 **The extension.** `T.C`, C a `VAR CONSTANT` of the FUNCTION_BLOCK or
 CLASS T with an initial value, is that value, typed as C is (decided
-2026-11-20, florin: "go"): anywhere a constant may be - a STRING's
+2026-11-20): anywhere a constant may be - a STRING's
 length, an array's bounds, an initial value, a body. Written so before
 the check: a value naming another of T's constants reads it the same
 way, `TWICE : INT := N * 2`. A library's type is named by its short
@@ -2030,12 +2019,11 @@ memory is a structure with relative locations and OVERLAP (6.4.4.7):
 `STRUCT OVERLAP r AT %B0 : REAL; d AT %B0 : DWORD; END_STRUCT`, which
 iecf compiles (docs/c-output.md §4). `STRUCT OVERLAP` without relative
 locations says nothing of which components share which bytes, and is
-refused ([E0034](errors/E0034.md); decided 2026-11-13, florin: for
+refused ([E0034](errors/E0034.md); decided 2026-11-13: for
 now). `UNION ... END_UNION` is [E0005](errors/E0005.md), naming the
 extension.
 
-**The extension.** `TYPE U : UNION ... END_UNION` (decided 2026-11-20,
-florin: "go"):
+**The extension.** `TYPE U : UNION ... END_UNION` (decided 2026-11-20):
 
 ```
 TYPE U :
@@ -2090,7 +2078,7 @@ the POU, bare `act()` are [E0016](errors/E0016.md), naming the action.
 
 **The extension.** An action of a FUNCTION_BLOCK or PROGRAM called as a
 statement, from inside by its name and from outside through the
-instance (decided 2026-11-20, florin: "go"), runs once, against the
+instance (decided 2026-11-20), runs once, against the
 instance's own variables - the same it would run against if a step did.
 It takes no arguments and gives no value. Refused still: an action
 whose own body is a chart (Ed.3 6.7.4.1), which only a step runs, never
@@ -2118,7 +2106,7 @@ Implementer specific" (Ed.3 6.6.1). iecf refuses it
 a method that can reach itself through calls, directly or through
 others, a call through an instance, THIS, an in-out or an interface
 counting as a call of every override or implementation that could run
-there (decided 2026-11-12, florin; [Implementer
+there (decided 2026-11-12; [Implementer
 choices](dependencies.md)). Its stack would have no bound, and an
 overflow of C's stack is no fault the program could report: it is
 undefined behaviour, which the output never has (docs/c-output.md §1).
@@ -2163,8 +2151,7 @@ features 1a and 1b): `TO_REAL(d)`. It has no `ANY_TO_**`; `ANY_TO_REAL`
 is [E0010](errors/E0010.md), naming `TO_REAL` and the extension.
 
 **The extension.** `ANY_TO_<type>(x)` is `TO_<type>(x)`, written so
-before anything is checked (decided 2026-11-21, florin: "research then
-fix!"): what `TO_<type>` takes, gives and refuses, `ANY_TO_<type>`
+before anything is checked (decided 2026-11-21): what `TO_<type>` takes, gives and refuses, `ANY_TO_<type>`
 does, the codesys pack's conversions included (`ANY_TO_BOOL` of a
 BYTE, bit-string-to-bool). A FUNCTION the project declares with such a
 name is called as it is. The harness case `codesysanyto` converts to
@@ -2194,8 +2181,7 @@ with two underscores is [E0005](errors/E0005.md) (Ed.3 6.1.2).
 
 **The extension.** `info := __VARINFO(x)` fills a `__SYSTEM.VAR_INFO`
 with what is known of `x`: a variable, a field, an element or a bit of
-one, not an expression (decided 2026-11-21, florin: "go with
-__VARINFO"). The structure is CODESYS's and TwinCAT's, member by
+one, not an expression (decided 2026-11-21). The structure is CODESYS's and TwinCAT's, member by
 member:
 
 | member | type | what iecf gives |
@@ -2256,12 +2242,11 @@ nothing after it is [E0005](errors/E0005.md), naming the extension.
 
 **The extension.** A parameter named and given nothing, `x :=` or
 `y =>` before `,` or `)`, is left out of the call as if it were not
-written (decided 2026-11-21, florin: "go"): an instance's input keeps
+written (decided 2026-11-21): an instance's input keeps
 the value it had, as for any input not given; a FUNCTION's input is
 its initial value; an output is not read. `NOT y =>` with nothing is
 still E0005. A last `,` before `)`, `fb(x := 1, )`, is an empty
-argument with no name, and is left out too (added 2026-11-24, florin:
-"fold"; TcOpen's TcoTixonFeedingTests calls a block so, `outHopper=>...
+argument with no name, and is left out too (added 2026-11-24; TcOpen's TcoTixonFeedingTests calls a block so, `outHopper=>...
 , );`); `f(, )` stays E0005. The harness case `codesysemptyargs` calls
 a block with empty inputs and outputs twice a cycle, a FUNCTION with an
 empty input, and both with a last `,`.
@@ -2294,7 +2279,7 @@ declared, [E0011](errors/E0011.md), naming the extension.
 
 **The extension.** A structure with a BIT member is read, before the
 check, as a structure with relative locations, each BIT a BOOL at its
-bit (decided 2026-11-22, florin: "go"):
+bit (decided 2026-11-22):
 
 ```
 TYPE S :                         TYPE S :
@@ -2368,8 +2353,7 @@ parameters (rule 2), in a function block's body and not a method (rule
 not Ed.3's. Each is [E0031](errors/E0031.md), naming the extension.
 `codesys-oo` reads `SUPER^` as `SUPER`, and these rules hold after it.
 
-**The extension.** With `codesys-oo`'s spellings (decided 2026-11-22,
-florin: "go"):
+**The extension.** With `codesys-oo`'s spellings (decided 2026-11-22):
 
 - `SUPER^(i := x, io := v, o => y)` is the base's body called as an
   instance of the base is called: its inputs set, its in-outs bound,
@@ -2434,7 +2418,7 @@ members have an FB_init to call is E0009; `ABSTRACT X : STRUCT` is
 E0005. Each names the extension.
 
 **The extension.** As TcOpen's TcoStruct, which its data structures
-extend (decided 2026-11-22, florin: "go"):
+extend (decided 2026-11-22):
 
 ```
 TYPE ABSTRACT TcoStruct : STRUCT
@@ -2466,8 +2450,7 @@ VAR Data : Inspectors := (Parent := THIS^); END_VAR   (* in a block *)
   member of the structure that is an instance**: `inner : D := (Parent
   := THISSTRUCT)`, at any depth of the initial value. It is each
   variable's own member, set as the variable is set up, beside its
-  initial values and before any FB_init (decided 2026-11-23, florin:
-  "go"); the type's own initial value leaves that field NULL. Another
+  initial values and before any FB_init (decided 2026-11-23); the type's own initial value leaves that field NULL. Another
   member's data, `b : INT := a`, stays [E0010](errors/E0010.md): what it
   holds would hang on the order members are set up.
 - `ABSTRACT` before a structure's name is taken and has no effect:
@@ -2518,7 +2501,7 @@ are not Ed.3's. Without the extension the call is
 `?=` besides.
 
 **The extension.** As TcOpen asks a parent for what it is (decided
-2026-11-22, florin: "go"):
+2026-11-22):
 
 ```
 INTERFACE ITcoObject EXTENDS __SYSTEM.IQueryInterface ... END_INTERFACE
@@ -2574,7 +2557,7 @@ program runs: every variable is declared. Without the extension
 
 **The extension.** With the pointers extension, as TcOpen's sequencer
 keeps a list of step IDs that grows from cycle to cycle (decided
-2026-11-22, florin: "go"):
+2026-11-22):
 
 ```
 VAR list, grown : POINTER TO INT; count : INT; END_VAR
@@ -2659,7 +2642,7 @@ extension `PRG.x` is [E0010](errors/E0010.md), `PRG()` in a POU
 [E0005](errors/E0005.md), each naming it.
 
 **The extension.** As CODESYS and TwinCAT have a program, which is one
-instance and named by its name (decided 2026-11-23, florin: "go"):
+instance and named by its name (decided 2026-11-23):
 
 ```
 PROGRAM counter
@@ -2743,7 +2726,7 @@ pointer [E0027](errors/E0027.md) (the pointers extension's point to
 data).
 
 **The extension.** As TcOpen's test of `EqualsTo` asks what an
-interface holds (decided 2026-11-23, florin: "go"):
+interface holds (decided 2026-11-23):
 
 ```
 VAR_INPUT Object : ITcoObject; END_VAR
@@ -2812,8 +2795,7 @@ call in it - a FUNCTION, a method, a block, a property's GET - is made,
 in order, as it would be were the value assigned, and the value is
 dropped; one with no call does nothing, and no code is written for it,
 so an index in it is not checked. Each is warned,
-[W0014](errors/W0014.md), saying which (decided 2026-11-23, florin: "go
-with A"). `a = b;` stays [E0005](errors/E0005.md): `=` compares. The
+[W0014](errors/W0014.md), saying which (decided 2026-11-23). `a = b;` stays [E0005](errors/E0005.md): `=` compares. The
 harness case `codesysexprstmt` runs a property's GET, a method and a
 property of the interface it gives, a FUNCTION with an in-out inside
 a sum, a field read and an element out of bounds.
@@ -2846,7 +2828,7 @@ statement it is the empty statement it always was, with or without.
 **The extension.** A `;` right after a POU's or a method's header,
 before its declarations (a VAR section, a METHOD, a PROPERTY), closes
 the header and is dropped: the declarations are the POU's or the
-method's (decided 2026-11-23, florin: "A, a new extension, 1 commit").
+method's (decided 2026-11-23).
 The harness case `codesyshdrsemi` declares a FUNCTION and two methods
 so.
 
@@ -2873,7 +2855,7 @@ declaration precedes it - doubled, `a : INT;;`, or alone on its line -
 ends nothing, and is [E0005](errors/E0005.md), naming the extension.
 
 **The extension.** Such a `;` is dropped: the declarations read as
-without it (decided 2026-11-24, florin: "1, new extension"). Only
+without it (decided 2026-11-24). Only
 there: a statement's empty `;` was always the empty statement, and
 a `;` left out is [optional-semicolons](#optional-semicolons-no--after-end_if-end_case-and-the-other-ends-as-codesys-and-twincat-take-it),
 [struct-semicolon](#struct-semicolon-end_struct-with-no--after-it-as-codesys-and-twincat-write-a-structure)
@@ -2906,7 +2888,7 @@ Figure 11) and that holds the literal: a bit string's a bit string
 (`256 * b` a WORD, `w * 65536` a DWORD), a signed integer's a signed
 one (`2147483648 + x` a LINT), an unsigned one's an unsigned one, or a
 signed one for a negative literal (`u * -1` of a UINT a DINT)
-(decided 2026-11-25, florin: "2 OK"). The result is that type, and an
+(decided 2026-11-25). The result is that type, and an
 assignment of it to a narrower variable is then as any other's. A
 comparison whose literal lies beyond every value of the other operand
 is known - `k < 70000` TRUE - and the operand still computed. A bit
@@ -2947,7 +2929,7 @@ so a fraction other than 0 is one it cannot hold. Both are
 `DT#1970-01-01-00:00` is `DT#1970-01-01-00:00:00`. A fraction of its
 second is dropped, rounding down, as iecf drops one in DT arithmetic,
 and warned [W0016](errors/W0016.md): `DT#2013-05-09-13:29:20.500` is
-`DT#2013-05-09-13:29:20` (decided 2026-11-25, florin: "3 ok, warned").
+`DT#2013-05-09-13:29:20` (decided 2026-11-25).
 TOD, LDT and the other literals keep their rules: a TOD without its
 seconds, `TOD#12:00`, stays E0020. The harness case `codesysdtliterals`
 reads both.
@@ -2988,8 +2970,7 @@ own (`INs AT %I* : ARRAY[0..15] OF BOOL` in VAR_GLOBAL), a `*`
 component of a global (`Robot1 : TcoIrc5_IO_v_1_x_x`) - is placed by
 iecf: in its area, after the last byte any address the program states
 reaches, one after another in the order of their paths, each its own
-type's width, a BOOL a whole byte (decided 2026-11-24, florin: "build
-the extension B"). A VAR_CONFIG entry still gives one its address. Each
+type's width, a BOOL a whole byte (decided 2026-11-24). A VAR_CONFIG entry still gives one its address. Each
 declaration, and each program instance, with such variables is warned,
 [W0015](errors/W0015.md). The image's sizes count them, and the JSON
 symbol table's `"partly"` lists each, its path, type and address,
@@ -3002,7 +2983,7 @@ The harness case `autoaddr` places each kind.
 Beyond Ed.3, as TwinCAT compiles them, a structure with `*` components
 is taken in two sections 6.4.4.8 refuses ("shall not be used in a
 VAR_INPUT, VAR_IN_OUT, or VAR_TEMP section"), each warned
-[W0020](errors/W0020.md) (decided 2026-11-25, florin: "3 b and c";
+[W0020](errors/W0020.md) (decided 2026-11-25;
 TcOpen's `TcoEthercatMasterDevice` takes `VAR_INPUT Inputs :
 Inputs_A65FACA4; InfoData : InfoData_84133AC9` and copies a sync unit
 into a method's `VAR _SyncUnit`):

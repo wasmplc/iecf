@@ -12,7 +12,7 @@
 //! writes the trace instead. The reference compiler is found by `--reference` or
 //! `$IECF_REFERENCE_DIR`: a built checkout, `iec2c` at its top and `lib/`
 //! beside it. A case listed in `reference-skip` is one the reference compiler cannot
-//! compile (PROPOSAL.md §1b): it is skipped, and has only an
+//! compile (docs/design/proposal.md §1b): it is skipped, and has only an
 //! `.iecf.trace`, checked by hand.
 //!
 //! `iecf` builds each case with iecf, compiles the C as strict C99 with

@@ -2,8 +2,8 @@
 
 Ed.3 (6.6.5 to 6.6.7) gives a CLASS, and a FUNCTION_BLOCK, **methods**:
 operations on an instance's variables, called on the instance. iecf
-compiles them as [the proposal](../design/objects.md) says, its
-decisions D1 to D12 florin's. This page is its three steps: methods and
+compiles them as [the proposal](../design/objects.md) says, with its
+decisions D1 to D12. This page is its three steps: methods and
 classes, inheritance with its dynamic binding, and interfaces.
 
 ## A class

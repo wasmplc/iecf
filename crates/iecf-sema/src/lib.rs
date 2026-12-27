@@ -1,6 +1,6 @@
 //! iecf's checker: names and types across a project's files.
 //!
-//! The rules are Ed.3's where Ed.4 is not yet bought (PROPOSAL.md §3a):
+//! The rules are Ed.3's where Ed.4 is not yet bought (docs/design/proposal.md §3a):
 //! implicit conversions by Figure 11, names by 6.1.2 and 6.1.3, calls by
 //! 6.6.1.4, globals by 6.5.2.2.
 

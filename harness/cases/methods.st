@@ -1,4 +1,4 @@
-(* Methods and classes, bound statically (Ed.3 6.6.5, 6.6.7; OO.md step
+(* Methods and classes, bound statically (Ed.3 6.6.5, 6.6.7; docs/design/objects.md step
    A): Ed.3's COUNTER (6.6.5.4.3 Example 2), UP5 calling THIS.UP; a
    method's result, its output taken, one without a result as a
    statement, one in an IF; a PUBLIC variable read and written from

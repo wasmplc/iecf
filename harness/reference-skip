@@ -1,4 +1,4 @@
-# Cases the reference compiler cannot compile (PROPOSAL.md §1b, harness/README.md):
+# Cases the reference compiler cannot compile (docs/design/proposal.md §1b, harness/README.md):
 # the reference side skips them, and each has only a .iecf.trace, checked by hand.
 connections   # program connections: iec2c crashes or writes C that does not compile
 sfc

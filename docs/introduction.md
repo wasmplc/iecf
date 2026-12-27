@@ -43,8 +43,7 @@ at `-Os` ([Performance](testing/performance.md)).
 Every example in the Behaviour reference is checked: CI builds it with
 iecf, runs it and compares the result and the flag with the page. The
 generated C is checked against matiec's on the same programs
-([Testing against matiec](testing/harness.md)), and against the programs
-of iecf's first user ([The first user's programs](testing/survey.md)).
+([Testing against matiec](testing/harness.md)).
 
 ## Standards
 

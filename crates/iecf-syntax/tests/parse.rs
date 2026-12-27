@@ -336,7 +336,7 @@ fn extends_names_one_base() {
     assert_eq!(diags("CLASS C EXTENDS A, B\nEND_CLASS\n"), vec![("E0005", 1)]);
 }
 
-/// CLASS, METHOD, their specifiers in any order (OO.md D2), and `VAR
+/// CLASS, METHOD, their specifiers in any order (docs/design/objects.md D2), and `VAR
 /// PUBLIC`; each specifier a word only where a name follows it.
 #[test]
 fn classes_and_methods() {

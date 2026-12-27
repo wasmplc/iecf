@@ -137,7 +137,7 @@ impl Access {
 }
 
 /// What may stand before a CLASS's, FUNCTION_BLOCK's or METHOD's name,
-/// in any order (OO.md D2), and where each was written.
+/// in any order (docs/design/objects.md D2), and where each was written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct Specs {
     pub access: Option<(Access, Span)>,

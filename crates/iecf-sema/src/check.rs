@@ -696,7 +696,7 @@ impl<'a> Checker<'a> {
         // A resource's globals are its own (Ed.3 6.5.2.2): two resources
         // may name theirs alike, and one named as its configuration's
         // hides that one in the resource, as an inner name does in
-        // CODESYS (decided 2026-11-13, florin).
+        // CODESYS (decided 2026-11-13).
         let mut resources = Vec::new();
         for r in &c.resources {
             let mut own = HashMap::new();
@@ -2788,7 +2788,7 @@ impl<'a> Checker<'a> {
     }
 
     /// A method's OVERRIDE, FINAL and ABSTRACT against its type and the
-    /// method it overrides (Ed.3 6.6.5.5.3, 6.6.5.8.3; OO.md D6, D12).
+    /// method it overrides (Ed.3 6.6.5.5.3, 6.6.5.8.3; docs/design/objects.md D6, D12).
     fn check_method_specs(&mut self, owner: &Pou, okey: &str, m: &'a Pou) {
         let name = &m.name.text;
         let base = self.base_method(okey, name);
@@ -2805,7 +2805,7 @@ impl<'a> Checker<'a> {
                 Code::BadObject,
                 m.name.span,
                 format!(
-                    "{b} has a method '{name}' already: write METHOD OVERRIDE {name} to replace it (Ed.3 6.6.5.5.3; OO.md D6); CODESYS and TwinCAT override without it, --extension codesys-oo"
+                    "{b} has a method '{name}' already: write METHOD OVERRIDE {name} to replace it (Ed.3 6.6.5.5.3; docs/design/objects.md D6); CODESYS and TwinCAT override without it, --extension codesys-oo"
                 ),
             ),
             (Some(_), Some((b, bm))) => {
@@ -2885,7 +2885,7 @@ impl<'a> Checker<'a> {
                 self.error(
                     Code::BadObject,
                     s.span,
-                    "an ABSTRACT method has no statements: the types derived from its type implement it (OO.md D12)",
+                    "an ABSTRACT method has no statements: the types derived from its type implement it (docs/design/objects.md D12)",
                 );
             }
         }
@@ -3046,7 +3046,7 @@ impl<'a> Checker<'a> {
             let fn_like = matches!(pou.kind, PouKind::Function | PouKind::Method);
             for d in &b.decls {
                 let ty = self.resolve_spec(&d.ty, false);
-                // An object there is E0031 already (OO.md D11).
+                // An object there is E0031 already (docs/design/objects.md D11).
                 if self.holds_instance(&ty) && !(fn_like && self.object_in(&ty).is_some()) {
                     let what = if b.kind == VarKind::Temp { "VAR_TEMP" } else { "a FUNCTION's or METHOD's VAR" };
                     self.error(
@@ -3235,7 +3235,7 @@ impl<'a> Checker<'a> {
                 if kept.contains(&ikey) {
                     if p.kind != PouKind::Interface && self.options.has(Extension::CodesysOo) {
                         // codesys-oo: TwinCAT compiles `IMPLEMENTS I, I`;
-                        // the name counts once (decided 2026-11-25, florin).
+                        // the name counts once (decided 2026-11-25).
                         self.error(
                             Code::RepeatedInterface,
                             i.span,
@@ -3390,7 +3390,7 @@ impl<'a> Checker<'a> {
 
     /// Each method of each interface `key` implements (Ed.3 6.6.6.4.2):
     /// its own or inherited, with the prototype's signature, PUBLIC or
-    /// INTERNAL (OO.md D10). The prototypes it leaves out, for
+    /// INTERNAL (docs/design/objects.md D10). The prototypes it leaves out, for
     /// check_type_specs: it is ABSTRACT, or reported.
     fn check_implements(&mut self, pou: &Pou, key: &str) -> Vec<String> {
         let mut open = Vec::new();
@@ -3413,7 +3413,7 @@ impl<'a> Checker<'a> {
                         Code::BadObject,
                         at,
                         format!(
-                            "{owner}.{} implements {i}.{}, so it is PUBLIC or INTERNAL, not {} (Ed.3 6.6.6.4.2; OO.md D10): write METHOD PUBLIC {}",
+                            "{owner}.{} implements {i}.{}, so it is PUBLIC or INTERNAL, not {} (Ed.3 6.6.6.4.2; docs/design/objects.md D10): write METHOD PUBLIC {}",
                             m.name.text,
                             proto.name.text,
                             access.name(),
@@ -3559,7 +3559,7 @@ impl<'a> Checker<'a> {
 
     /// Whether instances of `key` are objects: a CLASS, a block with
     /// methods, a base or a derived type. One is not copied, nor an
-    /// input, output or a variable of a FUNCTION or method (OO.md D11).
+    /// input, output or a variable of a FUNCTION or method (docs/design/objects.md D11).
     fn is_object(&self, key: &str) -> bool {
         self.pous.get(key).is_some_and(|p| p.kind == PouKind::Class || !p.methods.is_empty())
             || self.bases.contains_key(key)
@@ -3568,7 +3568,7 @@ impl<'a> Checker<'a> {
     }
 
     /// The object (`is_object`) a value of `ty` is or holds, in an array
-    /// or a structure as well: copied with it, so refused as it is (OO.md
+    /// or a structure as well: copied with it, so refused as it is (docs/design/objects.md
     /// D11). `true` when it is held, not `ty` itself.
     fn object_in(&self, ty: &Ty) -> Option<(String, bool)> {
         fn find(c: &Checker, ty: &Ty, depth: u32) -> Option<String> {
@@ -3586,7 +3586,7 @@ impl<'a> Checker<'a> {
     /// Whether a derived instance of `derived` may stand where a `base`
     /// is wanted, through an in-out or a reference: it derives from it
     /// and adds no in-out, which the base's call would leave unbound
-    /// (OO.md D7). The error said at `span`.
+    /// (docs/design/objects.md D7). The error said at `span`.
     fn may_stand_for(&mut self, derived: &str, base: &str, span: Span) -> bool {
         if !self.derives(derived, base) {
             return false;
@@ -3614,7 +3614,7 @@ impl<'a> Checker<'a> {
                     Code::BadObject,
                     span,
                     format!(
-                        "{derived} adds the in-out {}, which a call through a {base} would leave unbound (Ed.3 6.6.8.3; OO.md D7); CODESYS and TwinCAT allow it, --extension codesys-oo",
+                        "{derived} adds the in-out {}, which a call through a {base} would leave unbound (Ed.3 6.6.8.3; docs/design/objects.md D7); CODESYS and TwinCAT allow it, --extension codesys-oo",
                         p
                     ),
                 );
@@ -3645,7 +3645,7 @@ impl<'a> Checker<'a> {
     /// A variable named as a type - a TYPE, a FUNCTION_BLOCK, a CLASS,
     /// an INTERFACE or a PROGRAM - ignoring case (Ed.3 6.1.2): `a3 : A3`.
     /// The standard is silent; refused, so a name means one thing
-    /// (decided 2026-11-14, florin).
+    /// (decided 2026-11-14).
     fn check_not_type_name(&mut self, n: &Ident) {
         let key = upper(&n.text);
         let ns = self.here_ns();
@@ -3775,7 +3775,7 @@ impl<'a> Checker<'a> {
                 if let Ty::Itf(i) = &ty {
                     let why = if b.kind == VarKind::InOut {
                         Some(format!(
-                            "{i} is an INTERFACE, not an in-out (Ed.3 6.6.6.2; OO.md D9): declare it VAR_INPUT, it references the instance given"
+                            "{i} is an INTERFACE, not an in-out (Ed.3 6.6.6.2; docs/design/objects.md D9): declare it VAR_INPUT, it references the instance given"
                         ))
                     } else {
                         d.location.as_ref().map(|l| {
@@ -3829,7 +3829,7 @@ impl<'a> Checker<'a> {
                         self.error(
                             Code::BadObject,
                             d.ty.span(),
-                            format!("{what} is not {why} (OO.md D11): pass it as a VAR_IN_OUT"),
+                            format!("{what} is not {why} (docs/design/objects.md D11): pass it as a VAR_IN_OUT"),
                         );
                     }
                 }
@@ -4027,7 +4027,7 @@ impl<'a> Checker<'a> {
             return;
         }
 
-        // An interface at an address is E0031's (OO.md).
+        // An interface at an address is E0031's (docs/design/objects.md).
         if !retained && matches!(ty, Ty::Itf(_)) {
             return;
         }
@@ -4040,7 +4040,7 @@ impl<'a> Checker<'a> {
         };
         // RETAIN: a reference is kept as it is and warned of, as CODESYS
         // and TwinCAT do a pointer in retained memory (decided
-        // 2026-11-13, florin); an interface, which holds the address of
+        // 2026-11-13); an interface, which holds the address of
         // code, is refused (decided 2026-11-11).
         if retained && !self.holds_kind(ty, 0, true) {
             let what = if matches!(ty, Ty::Ref(_) | Ty::Reference(_)) {
@@ -4469,7 +4469,7 @@ impl<'a> Checker<'a> {
             return;
         }
         // auto-addresses, beyond Ed.3 6.4.4.8, as TwinCAT compiles them
-        // (decided 2026-11-25, florin: "3 ... c"): a block's input of such
+        // (decided 2026-11-25): a block's input of such
         // a structure, placed per instance as a VAR's; a FUNCTION's or
         // method's VAR, in plain memory, nothing placed.
         if d.location.is_none()
@@ -4887,7 +4887,7 @@ impl<'a> Checker<'a> {
                 // `fb1 WITH t2` (Ed.3 6.8.2 e, g): the block run by a task
                 // of its own, apart from its program's evaluation, its
                 // inputs and outputs kept consistent between the two.
-                // Not built, by decision (2026-11-13, florin): no vendor
+                // Not built, by decision (2026-11-13): no vendor
                 // has it (docs/dependencies.md).
                 for (fb, task) in &p.fb_tasks {
                     self.error(
@@ -4945,7 +4945,7 @@ impl<'a> Checker<'a> {
                 // of sections neither RETAIN nor NON_RETAIN (Ed.3
                 // 6.5.6.2). A reference among them is kept as it is, and
                 // warned of (W0006), as CODESYS and TwinCAT do a pointer
-                // in retained memory (decided 2026-11-13, florin); an
+                // in retained memory (decided 2026-11-13); an
                 // interface is set again at every start.
                 if p.retain == Some(Retain::Retain)
                     && let Some(pou) = self.pous.get(&upper(&p.program_type.text)).copied()
@@ -5364,7 +5364,7 @@ impl<'a> Checker<'a> {
                     } else {
                         format!("an instance of {t}, a class or a block with methods,")
                     };
-                    self.error(Code::BadObject, s.span, format!("{what} is not copied (OO.md D11)"));
+                    self.error(Code::BadObject, s.span, format!("{what} is not copied (docs/design/objects.md D11)"));
                     return;
                 }
                 if got == Ty::Void {
@@ -5884,7 +5884,7 @@ impl<'a> Checker<'a> {
                 false
             }
             // A reference to a derived instance where one to its base is
-            // wanted (Ed.3 6.6.8; OO.md D7).
+            // wanted (Ed.3 6.6.8; docs/design/objects.md D7).
             (Ty::Ref(a), Ty::Ref(b)) if matches!((&**a, &**b), (Ty::Fb(d), Ty::Fb(base)) if self.derives(d, base)) => {
                 if let (Ty::Fb(d), Ty::Fb(base)) = (&**a, &**b) {
                     let (d, base) = (d.clone(), base.clone());
@@ -8029,7 +8029,7 @@ impl<'a> Checker<'a> {
                 }
             }
             // A method of the own instance called bare: Ed.3 writes THIS
-            // (OO.md D3); codesys-oo rewrote it already where it is on.
+            // (docs/design/objects.md D3); codesys-oo rewrote it already where it is on.
             if !self.locals.contains_key(&key)
                 && !self.pous.contains_key(&key)
                 && let Some(t) = self.this_type.clone()
@@ -8040,7 +8040,7 @@ impl<'a> Checker<'a> {
                     id.span,
                     format!(
                         "'{}' is a method of {t}: called on the own instance as THIS.{}(...) (Ed.3 6.6.5.7.2; \
-                         OO.md D3); CODESYS and TwinCAT call it bare, --extension codesys-oo",
+                         docs/design/objects.md D3); CODESYS and TwinCAT call it bare, --extension codesys-oo",
                         id.text, id.text
                     ),
                 );

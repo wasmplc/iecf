@@ -1,4 +1,4 @@
-//! Classes and methods (Ed.3 6.6.5, 6.6.7; OO.md step A).
+//! Classes and methods (Ed.3 6.6.5, 6.6.7; docs/design/objects.md step A).
 use iecf_diagnostics::FileId;
 
 /// `(code, line, message)` of each diagnostic of a project of these
@@ -70,7 +70,7 @@ fn a_class_and_its_methods_are_silent() {
 #[test]
 fn e0030_access_specifiers() {
     // The body starts on line 26. A method without a specifier is
-    // PROTECTED (OO.md D1), a VAR section without one too.
+    // PROTECTED (docs/design/objects.md D1), a VAR section without one too.
     let found = check(&with_counter("c.Clear();\nc.Hide();\nn := c.secret;\nv := c.CV;"));
     let got: Vec<(&str, usize)> = found.iter().map(|(c, l, _)| (*c, *l)).collect();
     assert_eq!(got, vec![("E0030", 26), ("E0030", 27), ("E0030", 28), ("E0010", 29)]);
@@ -123,7 +123,7 @@ fn e0031_where_the_parts_go() {
 
 #[test]
 fn e0031_an_instance_is_not_copied_nor_an_input() {
-    // OO.md D11: not copied, not an input or output, not a FUNCTION's or
+    // docs/design/objects.md D11: not copied, not an input or output, not a FUNCTION's or
     // method's variable; an in-out it may be.
     let text = format!(
         "{COUNTER}FUNCTION_BLOCK F\nVAR_INPUT a : COUNTER; END_VAR\nVAR_IN_OUT b : COUNTER; END_VAR\nEND_FUNCTION_BLOCK\n\
@@ -215,7 +215,7 @@ END_CLASS
 fn inheritance_is_silent() {
     // A PRIVATE variable is not inherited: the derived type may have its
     // own of that name (6.6.5.5.5 error 1). A derived instance stands for
-    // its base's through an in-out and a reference (OO.md D7).
+    // its base's through an in-out and a reference (docs/design/objects.md D7).
     let text = format!(
         "{ROOMS}FUNCTION_BLOCK BASE\nVAR_INPUT a : INT; END_VAR\nVAR_OUTPUT x : INT; END_VAR\nx := a + 1;\nEND_FUNCTION_BLOCK\n\
          FUNCTION_BLOCK DERIVED_1 EXTENDS BASE\nVAR_INPUT b : INT; END_VAR\nSUPER();\nx := 3 * x + b;\nEND_FUNCTION_BLOCK\n\
@@ -263,7 +263,7 @@ fn e0031_override() {
     assert_eq!(got, vec![("E0031", 24), ("E0031", 26), ("E0031", 34), ("E0031", 40), ("E0031", 40)], "{found:#?}");
     assert_eq!(
         found[0].2,
-        "LIGHT2ROOM has a method 'DAYTIME' already: write METHOD OVERRIDE DAYTIME to replace it (Ed.3 6.6.5.5.3; OO.md D6); CODESYS and TwinCAT override without it, --extension codesys-oo"
+        "LIGHT2ROOM has a method 'DAYTIME' already: write METHOD OVERRIDE DAYTIME to replace it (Ed.3 6.6.5.5.3; docs/design/objects.md D6); CODESYS and TwinCAT override without it, --extension codesys-oo"
     );
     assert_eq!(found[1].2, "LIGHT2ROOM.NIGHTTIME is PUBLIC, so its override is too (Ed.3 6.6.5.5.3 rule 2)");
     assert_eq!(found[2].2, "R3.Lock is FINAL: it is not overridden (Ed.3 6.6.5.5.4)");
@@ -349,7 +349,7 @@ fn d7_a_derived_type_with_an_in_out_does_not_stand_for_its_base() {
     assert_eq!(got, vec![("E0031", 12), ("E0031", 13)], "{found:#?}");
     assert_eq!(
         found[0].2,
-        "D2 adds the in-out C, which a call through a BASE would leave unbound (Ed.3 6.6.8.3; OO.md D7); CODESYS and \
+        "D2 adds the in-out C, which a call through a BASE would leave unbound (Ed.3 6.6.8.3; docs/design/objects.md D7); CODESYS and \
          TwinCAT allow it, --extension codesys-oo"
     );
     // codesys-oo: allowed, the added in-out recorded for the generator
@@ -518,7 +518,7 @@ fn e0031_implements() {
     assert_eq!(
         found[2].2,
         "WRONG.DAYTIME implements ROOM.DAYTIME, so it is PUBLIC or INTERNAL, not PROTECTED (Ed.3 6.6.6.4.2; \
-         OO.md D10): write METHOD PUBLIC DAYTIME"
+         docs/design/objects.md D10): write METHOD PUBLIC DAYTIME"
     );
     assert!(found[3].2.starts_with("WRONG.NIGHTTIME implements ROOM.NIGHTTIME with its signature"), "{}", found[3].2);
     assert!(found[4].2.ends_with("not ROOM.NIGHTTIME"), "{}", found[4].2);
@@ -585,7 +585,7 @@ fn an_instance_s_initial_value_and_instances_as_elements() {
 
 #[test]
 fn e0031_an_array_or_structure_holding_an_object() {
-    // OO.md D11 for what holds one: copied with it, so not copied nor an
+    // docs/design/objects.md D11 for what holds one: copied with it, so not copied nor an
     // input; an element is called and its methods are.
     let text = format!(
         "{COUNTER}TYPE H : STRUCT c : COUNTER; END_STRUCT; END_TYPE\n\

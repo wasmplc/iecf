@@ -66,7 +66,7 @@ pub fn string_bytes(text: &str) -> Result<Vec<u8>, String> {
 
 /// The UTF-16 units of a WSTRING literal `text`, quotes included (Ed.3
 /// Table 27: ISO/IEC 10646 as UTF-16): a character above U+FFFF is two,
-/// a surrogate pair (decided, florin, 2026-11-10, docs/dependencies.md).
+/// a surrogate pair (decided, 2026-11-10, docs/dependencies.md).
 /// The error is an escape that is not one, or a code that is no
 /// character.
 pub fn wstring_units(text: &str) -> Result<Vec<u16>, String> {

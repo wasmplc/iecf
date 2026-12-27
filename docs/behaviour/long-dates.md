@@ -8,7 +8,7 @@
 
 Ed.3 Table 10 makes each a signed 64-bit count of nanoseconds; the range
 is the whole of it, as CODESYS, TwinCAT and PLCnext give it (decided
-2026-11-08, florin; [implementer choices](../dependencies.md#ldate-ltod-and-ldt)).
+2026-11-08; [implementer choices](../dependencies.md#ldate-ltod-and-ldt)).
 A date before 1970 is a negative count. A literal takes up to nine
 digits of a second; one that names no day or time, or that the type
 cannot hold, is refused (E0020).

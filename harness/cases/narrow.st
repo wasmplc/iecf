@@ -1,6 +1,6 @@
 (* A narrowing conversion out of the target's range keeps the low bits,
    as CODESYS and TwinCAT have it (INT_TO_SINT(4223) = 127), and the reference compiler's
-   C cast does; iecf also flags it (PROPOSAL.md §6.3). At tick 1, 4223
+   C cast does; iecf also flags it (docs/design/proposal.md §6.3). At tick 1, 4223
    leaves SINT: both give 127, and iecf records "flag 4 MAIN 18" in
    ctx->flag. At tick 2, -1 leaves UINT: 65535. Its trace is
    narrow.iecf.trace: the reference compiler's bytes, with the flag from tick 1. *)

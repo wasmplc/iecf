@@ -6,7 +6,7 @@
    function block's input and output; CONCAT, LEFT, INSERT, FIND, LEN,
    comparison, s[i] read and written; WORD_TO_WCHAR and WCHAR_TO_WORD
    (binary transfer, Table 25); WSTRING_TO_WCHAR (Table 27 row 2, though
-   Figure 11 has none: decided, florin); WSTRING_TO_STRING and
+   Figure 11 has none: decided); WSTRING_TO_STRING and
    WCHAR_TO_CHAR, a character a STRING cannot hold skipped, flagged
    CONVERSION; INT_TO_WSTRING and WSTRING_TO_INT.
    Worked by hand, the input wc:

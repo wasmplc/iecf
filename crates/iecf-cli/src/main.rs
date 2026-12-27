@@ -178,7 +178,7 @@ fn check(args: &[String]) -> ExitCode {
     let Some(Input { options, sources, unreadable }) = options(args, &mut json, None) else {
         return ExitCode::from(2);
     };
-    // The same entry point as the browser's (PROPOSAL.md §2a).
+    // The same entry point as the browser's (docs/design/proposal.md §2a).
     let report = iecf_driver::check(sources, &options);
     if json {
         println!("{}", report.to_json());

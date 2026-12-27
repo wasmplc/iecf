@@ -1,4 +1,4 @@
-//! Inheritance and dynamic binding (OO.md step B, Ed.3 6.6.5.5 to
+//! Inheritance and dynamic binding (docs/design/objects.md step B, Ed.3 6.6.5.5 to
 //! 6.6.5.8, 6.6.7.2.7 to 6.6.7.3).
 //!
 //! A derived type's structure starts with its base's, `B_<BASE>_t base;`
@@ -264,7 +264,7 @@ impl Gen<'_> {
             return Ok((String::new(), String::new()));
         }
         let head = format!(
-            "/* The method tables (OO.md §4): each type's, its tables for its interfaces, and its TY_ the instances point to. */\n\
+            "/* The method tables (docs/design/objects.md §4): each type's, its tables for its interfaces, and its TY_ the instances point to. */\n\
              {types}{}{protos}{}\n{}{tables}{}{tys}\n",
             itfs.types, itfs.protos, itfs.descs, itfs.tables
         );

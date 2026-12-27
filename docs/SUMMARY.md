@@ -96,7 +96,7 @@
 # The project
 
 - [Testing against matiec](testing/harness.md)
-- [The first user's programs](testing/survey.md)
+- [Changes](changes.md)
 - [TcOpen through iecf](testing/tcopen.md)
 - [Performance](testing/performance.md)
 - [Contributing](contributing.md)

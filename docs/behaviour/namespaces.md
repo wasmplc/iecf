@@ -80,7 +80,7 @@ that both bring in the name is E0029, only where it is used: name the
 one meant in full.
 
 A block's members, its own and its bases', hide an element of their
-name since 2026-11-23 (florin: "go"). Before, only its own variables
+name since 2026-11-23. Before, only its own variables
 did: TcOpen's cylinders, whose PROPERTY `StopTask` gives a task to
 `StopTask.Restore()`, were taken for TcoDrivesBeckhoff's FUNCTION_BLOCK
 StopTask (E0028), and a block's own METHOD `Helper` called as `Helper()`
@@ -118,7 +118,7 @@ iecf build -o out --qualified-library Lib=lib main.st lib/*.st
   types, FUNCTIONs, FUNCTION_BLOCKs, classes, interfaces and PROGRAMs
   put in the namespace NAME (a NAMESPACE around them, Ed.3 6.9); its
   global variables and configurations stay where they are. Its
-  PROGRAMs went there on 2026-11-23 (florin: "go"): before, they stayed
+  PROGRAMs went there on 2026-11-23: before, they stayed
   global, and two libraries each with a MAIN, as each of TcOpen's has,
   clashed ([E0012](../errors/E0012.md)). CODESYS: "The access becomes
   unambiguous by adding the namespace in front of the POU name"
@@ -145,8 +145,7 @@ global variable list name"
 ([CODESYS](https://content.helpme-codesys.com/en/CODESYS%20Development%20System/_cds_pragma_attribute_qualified_only.html),
 [Beckhoff](https://infosys.beckhoff.com/content/1033/tc3_plc_intro/2529769099.html)).
 An ST file has no way to say a list's name, and iecf reads no pragma,
-so the command line says it, as for a library (decided 2026-11-20,
-florin: "3 A"):
+so the command line says it, as for a library (decided 2026-11-20):
 
 ```
 iecf check --extension codesys --gvl IO=gvl/io.st --qualified-gvl GVL=gvl/gvl.st src/*.st gvl/*.st

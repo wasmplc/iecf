@@ -3,7 +3,7 @@
    divides by zero and nothing faults - nor set, the block does not run,
    its output is not taken, and NOT ENO gives TRUE. With EN TRUE at tick 1
    (zero is 1 by then) it runs once. The reference compiler cannot compile
-   `NOT ENO =>` (PROPOSAL.md §1b): iecf only. *)
+   `NOT ENO =>` (docs/design/proposal.md §1b): iecf only. *)
 FUNCTION_BLOCK acc
 VAR_INPUT x : INT; END_VAR
 VAR_OUTPUT total : INT; END_VAR

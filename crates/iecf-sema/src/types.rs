@@ -48,7 +48,7 @@ const ALL: [Elem; 27] = [
 /// row = source, column = target, in the order of [`ALL`]. `i` implicit,
 /// `e` explicit (a conversion function), `-` none defined, `.` the type
 /// itself. Transcribed from the 2013 text; Ed.4 is said to make STRING to
-/// WSTRING and CHAR to WCHAR implicit (PROPOSAL.md §3a) - to be applied
+/// WSTRING and CHAR to WCHAR implicit (docs/design/proposal.md §3a) - to be applied
 /// once the Ed.4 text is bought.
 const FIGURE_11: [&str; 27] = [
     ". e e e e e e e e e e - - - - - - - - - - - - - - - -", // LREAL

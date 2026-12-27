@@ -1,5 +1,5 @@
 //! EN and ENO on a function call (Ed.3 6.6.1.5), decided 2026-11-07
-//! (florin; docs/dependencies.md):
+//! (docs/dependencies.md):
 //!
 //! - EN = FALSE: Ed.3's "external implementation" (its Example 2): the
 //!   inputs are not evaluated, the function is not called, ENO is FALSE,
@@ -10,7 +10,7 @@
 //!   flag raised by an argument is not the function's.
 //! - With ENO connected, a division by zero in the function's own
 //!   operation is such a flag: the result is 0, ENO FALSE, the task goes
-//!   on. Without ENO it faults (decided 2026-12-16, florin, as PLCnext
+//!   on. Without ENO it faults (decided 2026-12-16, as PLCnext
 //!   and the Siemens S7-1200/1500 F-CPU do).
 //!
 //! The call is written before its statement, through the statement's
@@ -200,7 +200,7 @@ impl Gen<'_> {
         self.split_ok = !string;
         // With ENO connected, a division by zero in the call's own
         // operation clears ENO and gives 0, the task going on; without,
-        // it faults (decided 2026-12-16, florin, as PLCnext and the
+        // it faults (decided 2026-12-16, as PLCnext and the
         // Siemens S7-1200/1500 F-CPU do). The arguments are computed
         // above: a division by zero there is theirs, and faults.
         let div_was = std::mem::replace(&mut self.div_by_zero_flags, eno.is_some());

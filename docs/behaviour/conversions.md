@@ -192,7 +192,7 @@ lists `BYTE_TO_BOOL` and the others as "Binary transfer of the rightmost
 bit into the target" — so `BYTE_TO_BOOL(2)` would be FALSE. CODESYS and
 TwinCAT accept them and give TRUE for any value other than 0. iecf
 refuses them (E0013) unless `--extension bit-string-to-bool` is on, and
-then gives what CODESYS and TwinCAT give (decided, florin,
+then gives what CODESYS and TwinCAT give (decided,
 [extensions](../extensions.md)). Portable either way: `b.0` for the
 rightmost bit, `b <> 0` for any.
 

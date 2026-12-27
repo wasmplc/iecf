@@ -615,7 +615,7 @@ impl Gen<'_> {
     /// reaches here: the one it reaches wherever it runs in this
     /// configuration, or, where its instances reach different ones, the
     /// instance's own pointer to its, `self->X_<NAME>` (Ed.3 6.5.2.2;
-    /// decided 2026-11-13, florin; docs/c-output.md §3).
+    /// decided 2026-11-13; docs/c-output.md §3).
     pub(crate) fn external(&mut self, key: &str, name: &str, at: Span) -> R<Place> {
         let owner = iecf_sema::owner_of(key).to_string();
         let set: Vec<Binding> = self

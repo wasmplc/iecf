@@ -362,7 +362,7 @@ impl Gen<'_> {
                     (k, Some(format!("&(*self).base{}", self.up_path(&b, &a))), sig)
                 } else if self.is_itf(&a) {
                     // Through an interface: checked on a line of its own, NULL
-                    // stopping the statement before the call (OO.md D8);
+                    // stopping the statement before the call (docs/design/objects.md D8);
                     // then its table's slot, given the instance (itf.rs).
                     let Some(Ty::Itf(j)) = self.types.expr(base.span).cloned() else {
                         return self.not_yet(base.span, "a method called on this");
@@ -388,7 +388,7 @@ impl Gen<'_> {
                     };
                     // Through a reference: checked on a line of its own, a
                     // NULL one stopping the statement before the call
-                    // (OO.md D8), which would find no table.
+                    // (docs/design/objects.md D8), which would find no table.
                     let lv = if self.pre_ok && matches!(strip_paren(base).kind, ExprKind::Deref(_)) {
                         let o = self.fresh("o");
                         self.str_temps.push(format!("B_{s}_t *{o} = &({lv});"));

@@ -1,5 +1,5 @@
 (* The global-namespace extension (docs/extensions.md): `_.` names the
-   global namespace (Siemens, PLCnext; NAMESPACES.md D4). Inside Plant,
+   global namespace (Siemens, PLCnext; docs/design/namespaces.md D4). Inside Plant,
    ABS is Plant's own, x + 1000, and _.ABS the standard one; Lib.twice
    is Plant.Lib's, 3 x, and _.Lib.twice the top-level Lib's, 2 x.
    Worked by hand, tick 0, vin -4: q0 = -4 + 1000 = 996; q1 = 4;

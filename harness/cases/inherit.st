@@ -1,10 +1,10 @@
 (* Inheritance and dynamic binding (Ed.3 6.6.5.5 to 6.6.5.8, 6.6.7.2.7
-   to 6.6.7.3; OO.md step B): 6.6.5.6's CIRCLE, whose CF calls THIS.PI()
+   to 6.6.7.3; docs/design/objects.md step B): 6.6.5.6's CIRCLE, whose CF calls THIS.PI()
    and so in a CIRCLE2 runs CIRCLE2's PI; LIGHT2ROOM with SUPER.DAYTIME()
    (6.6.5.7.3), behind a LIGHTROOM in-out, and a block extending it;
    Figure 21's SUPER() chain, BASE, DERIVED_1, DERIVED_2; a DERIVED_1
    given to a BASE in-out and referenced by a REF_TO BASE, its body run
-   (6.6.7.2.9 rule 4), its added input keeping its value (OO.md D7); an
+   (6.6.7.2.9 rule 4), its added input keeping its value (docs/design/objects.md D7); an
    ABSTRACT SHAPE as a FUNCTION's in-out; a method called through a NULL
    reference (D8).
    Worked by hand, the inputs go %IX0.0 and night %IX0.1:

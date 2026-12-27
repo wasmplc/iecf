@@ -2,7 +2,7 @@
    PROGRAM or FUNCTION_BLOCK, where VAR keeps its value. The reference compiler reads
    Ed.2, where VAR_TEMP takes no initial value: each starts at 0. An
    array in VAR_TEMP is left out: the reference compiler's C for it does not compile
-   (PROPOSAL.md §1b). *)
+   (docs/design/proposal.md §1b). *)
 FUNCTION_BLOCK acc
 VAR_INPUT x : INT; END_VAR
 VAR_OUTPUT kept, fresh : INT; END_VAR

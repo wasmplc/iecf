@@ -3,7 +3,7 @@
 //! the method's call, as the block keeps it. The method is not refused
 //! for it; each call of the method is, where it gives a variable that
 //! may be gone by then (E0027), the rule moving to the call
-//! (decided 2026-11-25, florin).
+//! (decided 2026-11-25).
 
 use super::*;
 
@@ -33,7 +33,7 @@ impl<'a> Checker<'a> {
     /// method-in-outs: `target REF= value`, `value` the method's own
     /// in-out or a part of it, `target` a reference that outlives the
     /// call - a VAR of the instance, a global: the in-out kept, and why
-    /// (added 2026-11-25, florin: "2 b"). Sets `ref_kept_inout` for
+    /// (added 2026-11-25). Sets `ref_kept_inout` for
     /// `referable` to take the in-out.
     pub(super) fn inout_kept_by_ref(&mut self, target: &Expr, value: &Expr) -> Option<(String, String)> {
         if !self.options.has(Extension::MethodInOuts) {

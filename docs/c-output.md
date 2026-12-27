@@ -1,13 +1,13 @@
 # The C iecf emits, and what a platform supplies
 
-PROPOSAL.md §2: iecf's output is portable C, as generic as C can be. This
+docs/design/proposal.md §2: iecf's output is portable C, as generic as C can be. This
 is the contract between that C and the platform that compiles and runs
 it. Step 2 (§5) builds to it. Where the standard leaves a choice, the
 choice is made after checking CODESYS, Beckhoff TwinCAT and Siemens,
 and recorded in `docs/dependencies.md`.
 
-Status: DECIDED 2026-11-05 (florin), the address numbering and byte
-order included. Built in slices from 2026-11-06 (PROPOSAL.md §5 step
+Status: DECIDED 2026-11-05, the address numbering and byte
+order included. Built in slices from 2026-11-06 (docs/design/proposal.md §5 step
 2): what is built is said in each section.
 
 ## 1. The language of the output
@@ -20,8 +20,7 @@ order included. Built in slices from 2026-11-06 (PROPOSAL.md §5 step
   `-` and `*` (iecf.h, `IECF_CKD`) is C23's own `ckd_add`, `ckd_sub`,
   `ckd_mul` (`<stdckdint.h>`) where the compiler is C23, GCC's and
   Clang's `__builtin_*_overflow` where it is one of them, and portable
-  C99 anywhere else or with `-DIECF_NO_CKD` (decided 2026-11-17,
-  florin): the result wrapped and the flag are the same on all three,
+  C99 anywhere else or with `-DIECF_NO_CKD` (decided 2026-11-17): the result wrapped and the flag are the same on all three,
   and the first two let the C compiler prove a test away where it knows
   the operands. A product of 64-bit operands is tested in C99 on every
   path, as a checked one is a library call on 32-bit targets. Where the
@@ -116,7 +115,7 @@ carries its configuration's prefix, so their C links into one program,
 a simulator running both; each header goes in a translation unit of
 its own, as both define the project's types. A CONFIGURATION is not
 named IECF (E0018), which would be the runtime's header and prefix.
-(Decided 2026-11-13, florin.)
+(Decided 2026-11-13.)
 
 A C identifier is the IEC name upper-cased (IEC names ignore case) with a
 prefix that keeps it clear of C keywords and of other kinds of names:
@@ -288,7 +287,7 @@ for the platform - `<p>_pou_names`, the type names of the symbol table
   a CLASS or FUNCTION_BLOCK is `M_<TYPE>__<METHOD>(ctx, B_<TYPE>_t
   *self, ...)`, its parameters as a FUNCTION's, its type's variables
   `self->V_<NAME>`; `inst.m(...)` and `THIS.m(...)` call it with
-  `&inst` and `self` (OO.md step A; built). A method may write its
+  `&inst` and `self` (docs/design/objects.md step A; built). A method may write its
   instance, so its call is one of a statement's calls with effects: on a
   line of its own, checked for a fault before the next operand. The
   fault record names it `TYPE.METHOD`.
@@ -315,7 +314,7 @@ for the platform - `<p>_pou_names`, the type names of the symbol table
   `SUPER()`, a call on a named instance, and one of a method no derived
   type overrides call the function directly. A reference is checked
   before a method is called through it: NULL faults and the statement
-  stops, the method not called (OO.md D8). A derived instance is given
+  stops, the method not called (docs/design/objects.md D8). A derived instance is given
   to a base-typed VAR_IN_OUT, of a block, FUNCTION or method, as the
   address of its base part (built).
 - A variable of an INTERFACE (Ed.3 6.6.6) is an `iecf_itf_t` (`iecf.h`):
@@ -331,11 +330,11 @@ for the platform - `<p>_pou_names`, the type names of the symbol table
   takes its table directly; THIS, an in-out, what a reference
   references and another interface find it in the instance's type
   (`iecf_itf_of`, `iecf_itf_as`). A method called through an interface
-  is checked first, NULL faulting and stopping the statement (OO.md
+  is checked first, NULL faulting and stopping the statement (docs/design/objects.md
   D8), then called through the slot. `a ?= b` is `iecf_itf_as` between
   interfaces, `iecf_itf_ref` into a `REF_TO` a type, and `iecf_ref_as`
   between references, each NULL when the instance is not of a type `a`
-  holds (OO.md step C; built). An interface is an `iecf_itf_t` wherever
+  holds (docs/design/objects.md step C; built). An interface is an `iecf_itf_t` wherever
   it is: a VAR_GLOBAL, an array's element, a structure's field, a
   block's input or output; a FUNCTION's or method's output and result,
   and an input with an initial value, pass as a structure does (§2:
@@ -480,7 +479,7 @@ void plant_task_FAST(plant_t *ctx, int64_t now_ns);   /* one per TASK */
   at FALSE; and a task with neither SINGLE nor an interval
   (`interval_ns` 0, both pointers NULL) every cycle. Reading them per
   context keeps the table one for every instance of the program (§1).
-  (Decided 2026-11-12, florin.)
+  (Decided 2026-11-12.)
   The time of the running task is `ctx->now_ns`.
 - **A manual mode for charts** is the platform's to offer, with one
   field: while `ctx->sfc_hold` is not 0, no chart of the context clears
@@ -641,7 +640,7 @@ fewer.
 
 A fault is an error the program meets while running: Ed.3 calls division
 by zero and overflow errors and leaves their handling to the implementer
-(PROPOSAL.md §6.3). iecf's handling: division by zero, and the errors no
+(docs/design/proposal.md §6.3). iecf's handling: division by zero, and the errors no
 value can carry on from, stop the task where it is; an overflow carries
 on, wrapped, and is flagged. A division by zero in the own operation of
 a call with ENO connected is flagged instead, the call giving 0 and ENO
@@ -1017,8 +1016,7 @@ restart (a file, FRAM, flash): `offsetof(plant_t, retain)` and
   its own, or an instance of a block that does. CODESYS does the same
   ("The entire instance of the function block with all of its data is
   located in the retain memory area. Only the declared retain variable
-  is protected", CODESYS help, retain variables) (decided 2026-11-07,
-  florin; a structure per instance with a pointer to it was the other
+  is protected", CODESYS help, retain variables) (decided 2026-11-07; a structure per instance with a pointer to it was the other
   way). `B_<NAME>_init(ctx, self, keep)` then says what a start sets
   anew, as Ed.3 6.5.6 does: `keep` 0 at a cold start, everything; 1 at
   a warm start, all but the block's RETAIN variables; 2 at a warm start
@@ -1088,7 +1086,7 @@ clamped where it is stored (§5). A reference is an `iecf_ref_t` (§4).
 ## 9. A debug build
 
 `iecf build --debug` writes a debug build, for ST breakpoints and
-stepping (PROPOSAL.md §5, step 5): the same program, with a call before
+stepping (docs/design/proposal.md §5, step 5): the same program, with a call before
 each statement - an IF's and a CASE's own line too, an SFC action's
 statements - and before each test of a condition, as CODESYS stops:
 each ELSIF as it is tested, a WHILE's line before each test, a FOR's at
@@ -1140,5 +1138,5 @@ case `debugsteps` prints each hook as a program runs.
 
 Preemptive tasks (Ed.4 §6.9), USTRING (Ed.4), online change (a new
 program taking over a running one's state by the symbol table) - each in
-its step of PROPOSAL.md §5. What the generator does not compile yet of
+its step of docs/design/proposal.md §5. What the generator does not compile yet of
 Ed.3 is reported as [E0009](errors/E0009.md), naming the construct.

@@ -2182,7 +2182,7 @@ impl Gen<'_> {
                 Arg::Positional(_) => None,
             };
             // An instance for an in-out of a block type: its part of that
-            // type (the checker allowed a derived one, OO.md D7).
+            // type (the checker allowed a derived one, docs/design/objects.md D7).
             if let (Some(n), Arg::Input(_, x)) = (pname, a)
                 && let Some((key, ty)) = in_blocks.iter().find(|(k, _)| n.is(k)).cloned()
             {

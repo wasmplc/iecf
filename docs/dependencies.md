@@ -38,7 +38,7 @@ widened to the long type: `DT + LTIME` is an LDT.
   for other pairs (SINT and UINT to DINT). ULINT and LINT have none, and
   are refused (E0014). It holds wherever operands are made one type: an
   operator, a comparison, an overloaded function such as MAX. Ed.3 says
-  nothing on it. Decided 2026-11-09 (florin): as Siemens SCL, which is
+  nothing on it. Decided 2026-11-09: as Siemens SCL, which is
   reported (by third-party restatements of the TIA help, not its own
   pages) to give "the next larger signed integer type", SINT + USINT an
   INT. Others: RuSTy computes in a signed type of 32 bits or more and
@@ -82,7 +82,7 @@ name a table of the standard gives a function of its own - `ADD_TIME`,
   integers where a real is wanted: `r := 7 / 2` is 3.0, and so is
   `r := MAX(7, 2) / 2`, computed in LINT. Where nothing decides - both
   sides of a comparison, `GT(MAX(1, 2), 1)` - integers are computed in
-  LINT and reals in LREAL. (Decided 2026-11-18, florin, after the
+  LINT and reals in LREAL. (Decided 2026-11-18, after the
   vendors; the harness case `litcalls` runs each.)
 
 Vendors, for these: CODESYS gives an integer constant "the smallest
@@ -112,7 +112,7 @@ required is E0014 (convert it, `INT_TO_REAL`).
 refuses every recursive call, of a FUNCTION, a block, a PROGRAM or a
 method, directly or through others (E0016), a call that may run an
 override or another implementation counting as a call of each. Decided
-2026-11-12 (florin), after the vendors: PLCnext refuses all (SEM1030,
+2026-11-12, after the vendors: PLCnext refuses all (SEM1030,
 SEM1259); CODESYS and TwinCAT refuse a FUNCTION's (C0224) and warn of a
 method's (C0298); Siemens documents no rule (a Siemens forum expert:
 within the CPU's block nesting depth); the reference compiler cannot
@@ -151,8 +151,8 @@ nothing (docs/c-output.md §3), so the task table gives the platform a
 function per task that reads each from the context as it is now, and
 the platform runs the task on SINGLE's rising edges and at the interval
 while SINGLE is FALSE, as Ed.3's rules a and b say. Implemented
-2026-11-12 at florin's word; the shape of the table (`single`,
-`interval`, each NULL when unused) decided 2026-11-18 (florin). Until then the checker
+2026-11-12; the shape of the table (`single`,
+`interval`, each NULL when unused) decided 2026-11-18. Until then the checker
 refused a variable there, and a SINGLE task was E0009.
 
 ## RETAIN at an address (Ed.3 6.5.6, Loc_Var_Decls)
@@ -162,7 +162,7 @@ Ed.3's grammar lets a located variable be RETAIN (`'VAR' ( 'CONSTANT' |
 in the process image, which the platform owns, not in `ctx->retain`: its
 initial value is written at a cold start only, and at a warm start iecf
 leaves the bytes, which the platform keeps across the restart. Decided
-2026-11-12 (florin).
+2026-11-12.
 
 ## A FUNCTION with effects in a block call
 
@@ -174,7 +174,7 @@ called in an output's target, `f(q => a[finc(j)])`, runs after the
 block, and an index out of bounds there stops the statement after the
 block ran, before any output is stored. ENO's target is found last, as
 a FUNCTION's ENO's is (the harness cases `fbeffects`, `enointo`).
-Decided 2026-11-18 (florin), after the vendors: the standard says
+Decided 2026-11-18, after the vendors: the standard says
 outputs are assigned after the call; the reference compiler finds a
 block output's target after the block runs, and so does RuSTy
 (`expression_generator.rs`: the call built, then "after the call we
@@ -191,7 +191,7 @@ there, for an in-out of any type (an elementary one, a structure, an
 array, a STRING, an instance); a copy given for a variable at an
 address or of a subrange is read then and stored back to that same
 element after the call (harness cases `inouteffects`, `inoutstop`).
-Decided 2026-11-18 (florin), after the vendors: CODESYS passes an
+Decided 2026-11-18, after the vendors: CODESYS passes an
 in-out "by reference" - "At runtime, no copies are generated when
 parameters are passed" - which fixes the element as the call starts.
 The reference compiler copies an in-out in and back, and works the
@@ -205,10 +205,9 @@ what a communication service does with it to IEC 61131-5. None of
 CODESYS, TwinCAT, Siemens and PLCnext has the keyword: CODESYS exports
 symbols by its symbol configuration and `{attribute 'symbol' :=
 'read'}`, TwinCAT as ADS symbols, PLCnext by an OPC flag; the reference
-compiler has it commented out of its grammar. Decided 2026-11-13
-(florin): iecf checks the entries as the standard says (E0035) and
+compiler has it commented out of its grammar. Decided 2026-11-13: iecf checks the entries as the standard says (E0035) and
 writes them as a table beside the symbol table (docs/c-output.md §6),
-for the platform to serve. Decided 2026-11-18 (florin):
+for the platform to serve. Decided 2026-11-18:
 
 - **A PROGRAM's entry** gives a row for each instance, its name the
   instance's path and the access name, `R.P.NAME`: two instances would
@@ -231,8 +230,7 @@ with its inputs "the results of the same evaluation" and "storage of
 the outputs" provided so the program sees one consistent set. CODESYS,
 TwinCAT and PLCnext assign programs to tasks and nothing else; Siemens
 leaves the rows unticked; the reference compiler (matiec) parses it and
-refuses: "very poorly defined in the standard". Decided 2026-11-13
-(florin): iecf reads it and refuses it (E0009), the message saying to
+refuses: "very poorly defined in the standard". Decided 2026-11-13: iecf reads it and refuses it (E0009), the message saying to
 make the block a PROGRAM on that task.
 
 ## A call with its arguments in order (Ed.3 6.6.1.4.2, 6.6.3.4.1)
@@ -247,8 +245,7 @@ functions" (6.6.3.4.1), and a method's the same. So iecf takes, for a
 FUNCTION, a function block (user or standard) and a method, every
 input, output and in-out where it is declared, a base's before the
 derived block's, none left off: TON's `t(start, T#5s, q, et)`, not
-`t(start, T#5s)`. Decided 2026-11-14 (florin: "stick to what Ed.3
-allows"); until then iecf put the inputs and in-outs first and let the
+`t(start, T#5s)`. Decided 2026-11-14; until then iecf put the inputs and in-outs first and let the
 outputs be left off the end, which differed from the declaration where
 an output stood before an input or in-out. The reference compiler
 (matiec) binds in the declaration's order too.
@@ -276,7 +273,7 @@ highest name it gives ("The actual number of inputs effective in a
 formal call of an extensible function is determined by the formal
 input name with the highest position", 6.6.2.5.1, whose EXAMPLE 2 has
 `MUX_INT(K:=3, IN0:= 1, IN2:= 2, IN4:= 3)` give 0, IN3 left out).
-iecf's own, confirmed 2026-11-14 (florin), no vendor's documentation
+iecf's own, confirmed 2026-11-14, no vendor's documentation
 found saying otherwise - CODESYS and Siemens write these in ST and SCL
 as `*` and `+`, and name no number of inputs:
 
@@ -300,7 +297,7 @@ initialization sequence 1, 2, 3, 1, 2, 3", while Annex A's
 follows the clause (found 2026-11-14; until then E0005). A repetition
 inside a repeated list, `2(1, 3(2))`, is in neither and is refused.
 The clause also asks that a list shorter or longer than its array be
-warned of: W0008, for both, confirmed 2026-11-14 (florin) - the text,
+warned of: W0008, for both, confirmed 2026-11-14 - the text,
 though no compiler looked at does so: CODESYS and TwinCAT take a
 shorter list without a word, and CODESYS refuses a longer one (C0075,
 "Too many initializers for array"); the reference compiler (matiec)
@@ -312,7 +309,7 @@ internal error.
 `F(1).3`, a bit of what a FUNCTION gives, and `(a AND b).3` are E0014:
 Ed.3's grammar takes a part of a variable (Annex A, Variable:
 Multibit_Part_Access), and no vendor documents one of a call's result.
-Decided 2026-11-14 (florin); until then E0009. A part of a field or an
+Decided 2026-11-14; until then E0009. A part of a field or an
 element of a result, `F(1).a.3`, stays, with `F(1).a` (the harness case
 `callparts`).
 
@@ -323,7 +320,7 @@ its labels what it "shall be able to be compared with"; the grammar
 has any constant expression for a label. CODESYS takes integers (and
 what converts to one) there. iecf takes every elementary type and an
 enumeration (built 2026-11-13; until then integers and enumerations).
-Decided 2026-11-18 (florin), after the vendors, each narrower than the
+Decided 2026-11-18, after the vendors, each narrower than the
 text: CODESYS has an "Integer variable for the condition", its labels
 "with the same data type as the condition" ("All labels must have
 different values"); PLCnext's selector "must be of the data type
@@ -339,7 +336,7 @@ silently. The choices:
   for a BOOL or a WORD, as a bit string's literal is.
 - **Labels that overlap or repeat** are not an error: the first arm that
   matches runs, as the standard says. A label all of whose values
-  earlier labels take selects nothing, and is warned of (W0009, florin
+  earlier labels take selects nothing, and is warned of (W0009,
   2026-11-18): those of an integer or bit string selector compared by
   value, of an enumeration by name; one that only partly overlaps is
   not.
@@ -349,8 +346,7 @@ silently. The choices:
 `PROGRAM RETAIN p : main;` keeps, across a warm restart, the variables
 of main's sections that say neither RETAIN nor NON_RETAIN, as the
 standard has it; a block among them keeps what its own type says, and
-is started again otherwise. Built 2026-11-13; decided 2026-11-18
-(florin):
+is started again otherwise. Built 2026-11-13; decided 2026-11-18:
 
 - **NON_RETAIN on an instance changes nothing**: Figure 9's rule 3
   leaves a variable without a qualifier to the Implementer at a warm
@@ -360,14 +356,14 @@ is started again otherwise. Built 2026-11-13; decided 2026-11-18
   is given at a cold start only, as for any variable a start keeps.
 - **A reference among them is kept, and warned of** (W0006): it is
   valid after the restart only while what it references is where it
-  was. Decided 2026-11-13 (florin), after CODESYS and TwinCAT, which
+  was. Decided 2026-11-13, after CODESYS and TwinCAT, which
   allow a pointer in retained memory and leave it to the programmer
   (Beckhoff: "Avoid using the POINTER TO data type in persistent
   variable lists, since the address values may change"). An interface
   there is warned of too and not kept, set again at every start: it
   holds the address of code. A reference in a section declared RETAIN
   is warned of the same way; an interface there is E0027 (decided
-  2026-11-11). Confirmed 2026-11-13 (florin), knowing that CODESYS's
+  2026-11-11). Confirmed 2026-11-13, knowing that CODESYS's
   documentation states no rule for an interface in retained memory: it
   says only that an interface variable is "always" treated as a
   reference, and that an online change re-addresses interface
@@ -386,7 +382,7 @@ is started again otherwise. Built 2026-11-13; decided 2026-11-18
 A project may hold several CONFIGURATIONs, each a controller of its own.
 Each has its own globals: two may declare `g`, each its own, and a POU
 two of them run reaches each one's (E0017 checks it in each, the
-message naming the one that lacks it). Decided 2026-11-13 (florin):
+message naming the one that lacks it). Decided 2026-11-13:
 each is built into files of its own, as if alone (docs/c-output.md §2).
 CODESYS and TwinCAT build each application or PLC project on its own
 too; Siemens each CPU.
@@ -400,9 +396,9 @@ no rule for a resource declaring a name its configuration declares:
 the inner one hides the outer where it is seen, with no diagnostic, as
 a local name hides a global one in CODESYS ("The compiler does not
 report any errors or warnings if the same identifier is used for
-different elements"; decided 2026-11-13, florin) - a resource's hides
+different elements"; decided 2026-11-13) - a resource's hides
 its configuration's, a PROGRAM's its resource's, a configuration's a
-global variable list's. Decided the same day (florin): where one
+global variable list's. Decided the same day: where one
 type's instances reach different globals by one name, each instance
 holds a pointer to its own (docs/c-output.md §3). Built 2026-11-13.
 
@@ -417,7 +413,7 @@ resource sees, hiding one of the same name there. In the symbol table it is a va
 of the program instance, `R.P.Z`, and VAR_CONFIG gives it an initial
 value for one instance as it does any variable of the program's.
 
-What follows from the pointer, decided 2026-11-18 (florin), after the
+What follows from the pointer, decided 2026-11-18, after the
 reference compiler: it builds each resource's code apart, so its
 instances reach their own resource's globals too; it refuses a
 VAR_EXTERNAL in a FUNCTION, and CONSTANT globals of one name holding
@@ -452,8 +448,7 @@ and TwinCAT have them (their GVL objects; Siemens has PLC tags,
 PLCnext its data list), is seen by every configuration. The standard's
 prose limits a VAR_GLOBAL to "the configuration or resource in which it
 is declared"; its grammar has Global_Var_Decls in POU_Decl, beside the
-types and the POUs, a rule nothing else names. Decided 2026-11-13
-(florin): built, with no extension to switch on. Each configuration
+types and the POUs, a rule nothing else names. Decided 2026-11-13: built, with no extension to switch on. Each configuration
 has its own of each variable of a list, set as it starts, RETAIN and
 located ones as its own are; one of a configuration with the same name
 hides it there, and is the only one that configuration has. In the
@@ -474,7 +469,7 @@ its I/O configuration, outside the source text, and has no VAR_CONFIG;
 Siemens has neither. The reference compiler (matiec) parses
 VAR_CONFIG and generates nothing for it (its `generate_c_configbody.cc`
 leaves it a TODO).
-Implemented 2026-11-13; decided 2026-11-18 (florin):
+Implemented 2026-11-13; decided 2026-11-18:
 
 - **The order**: the `*` addresses are set before any initial value is
   written, so a `%Q*` structure component's own initial value (Ed.3
@@ -508,13 +503,13 @@ E0016 (2026-11-12; until then the checker took any expression there).
 Global_Var_Access is `( Resource_Name '.' )? Global_Var_Name ( '.'
 Struct_Elem_Name )?`: `R.g` names the global `g` of R, in a connection
 and in a TASK's SINGLE and INTERVAL (built 2026-11-13, the harness case
-`resaccess`). Decided 2026-11-18 (florin), as the reference compiler
+`resaccess`). Decided 2026-11-18, as the reference compiler
 has it - it takes `main(i := r1.g)` in r1 and refuses it in r2: R is
 the resource the connection is written in, and another resource's name there is E0016,
 as 6.8.1 limits a global's scope to "the configuration or resource in
 which it is declared" and excepts only access paths; and where a
 global variable is itself named R, `R.x` is its field, as it was.
-iecf's own choices there (2026-11-12; decided 2026-11-18, florin):
+iecf's own choices there (2026-11-12; decided 2026-11-18):
 
 - A STRING input or output is copied and cut to what it is stored in,
   a value given to a subrange input, or taken into a subrange global,
@@ -540,7 +535,7 @@ Table 32 gives MOVE and SEL inputs of ANY and MUX's of ANY_ELEMENTARY,
 and footnote d, on all three: "It is allowed, but not required, that
 the Implementer support selection among variables of user-defined data
 types". iecf supports it for all three, MUX too (2026-11-12; decided
-2026-11-18, florin, after the vendors): arrays, structures, instances,
+2026-11-18, after the vendors): arrays, structures, instances,
 interfaces and references, the input selected where it is, NULL beside
 an interface or a reference, an instance beside an interface it
 implements. MIN, MAX and LIMIT are ANY_ELEMENTARY in the table and have
@@ -580,8 +575,7 @@ Util `DayOfWeek` giving an enumeration), so none sets a precedent.
 
 The "old" overloaded `TRUNC`, ANY_REAL to ANY_INT, is deprecated by
 Ed.3, which keeps `TRUNC_INT` and `REAL_TRUNC_INT`, forms that name the
-result. iecf reads it, warns (W0003), and gives DINT. Decided 2026-11-06
-(florin).
+result. iecf reads it, warns (W0003), and gives DINT. Decided 2026-11-06.
 
 Vendors: all three read it and give DINT. TwinCAT 3: "converts from the
 data type REAL to the data type DINT"; TwinCAT 2 gave INT, and
@@ -597,7 +591,7 @@ CTU and CTUD count up while `CV < PVmax`, CTD and CTUD down while
 `CV > PVmin`, and the standard leaves both to the implementer. In iecf
 they are the maximum and minimum of CV's type: a CTU (INT) stops at
 32767, a CTD (INT) at -32768, a CTD_UDINT at 0. A counter never wraps.
-Decided 2026-11-06 (florin).
+Decided 2026-11-06.
 
 Vendors: Siemens S7-1200/1500 counts "up to the range limit" of the
 type, and on a signed type "down to the negative integer limit"
@@ -605,7 +599,7 @@ type, and on a signed type "down to the negative integer limit"
 and PV the type WORD; TwinCAT documents CTD stopping at 0, WORD's
 minimum, and neither documents the top. Rockwell's CTUD wraps over.
 matiec stops CTU at PV and CTD at 0, which the table does not say
-(PROPOSAL.md §1b).
+(docs/design/proposal.md §1b).
 
 ## An infinite or NaN real is flagged, not a fault (Ed.3 Table 10 e, f)
 
@@ -613,7 +607,7 @@ matiec stops CTU at PV and CTD at 0, which the table does not say
 or not-a-number values are Implementer specific." In iecf they carry on
 as IEEE 754 has them, and the first is flagged where the platform sees it
 (docs/c-output.md §5); the task does not stop. Division by zero stays a
-fault. Decided 2026-11-06 (florin).
+fault. Decided 2026-11-06.
 
 Vendors: Siemens S7-1200 writes the infinity or NaN and sets ENO to
 FALSE; the CPU goes on (S7-1200 System Manual, Tables 8-46, 8-67).
@@ -635,17 +629,17 @@ the first is flagged in `ctx->flag` with its POU and line, as an
 infinite or NaN real is (docs/c-output.md §5). The task does not stop.
 Division by zero stays a fault: no vendor agrees on a value to carry on
 with. An index out of range will be a fault: carrying on would write
-outside the array. Decided 2026-11-06 (florin), replacing the fault of
-2026-11-05 (PROPOSAL.md §6.3).
+outside the array. Decided 2026-11-06, replacing the fault of
+2026-11-05 (docs/design/proposal.md §6.3).
 
 A real converted to an integer it does not fit (an infinity and a NaN
 among them) has no low bits to keep: it is flagged and its statement is
 left undone - an assignment keeps its target's value (docs/c-output.md
-§5). Decided 2026-11-06 (florin), and kept once Siemens's tables were
+§5). Decided 2026-11-06, and kept once Siemens's tables were
 read: iecf's own choice, which invents no value.
 
 Undone means it faults on nothing it computes after the conversion
-(decided 2026-11-18, florin, after the vendors: none of them leaves a
+(decided 2026-11-18, after the vendors: none of them leaves a
 statement undone - CODESYS returns "an undefined, target
 system-dependent value" ("An exception error is also possible"),
 PLCnext an "overflow value", often 0, with ENO FALSE - so a division
@@ -659,7 +653,7 @@ a fault inside a FUNCTION it calls stands, recorded with that
 function's line.
 
 Undone also means no call is made after the conversion, and nothing is
-stored (decided 2026-11-14, florin). Until then
+stored (decided 2026-11-14). Until then
 `n := Two(o => a[REAL_TO_INT(x)])` stored the output into `a[0]`, the
 placeholder's element, and `Inc(a[REAL_TO_INT(x) + 1])` ran Inc on
 `a[1]`. Now a FUNCTION with effects is not called once a conversion
@@ -703,7 +697,7 @@ array's element or a structure's field of the type, a function block's
 input and an output taken into one. A FOR over a subrange starts at its
 start clamped and stops at the bound it would pass; an end on the other
 side is left, so the loop does not run, as written. A constant initial
-value outside the subrange is an error. Decided 2026-11-06 (florin).
+value outside the subrange is an error. Decided 2026-11-06.
 
 A subrange variable starts at its lower limit, as Ed.3 6.4.4.4.2 says:
 "The default initial values for data types with subrange shall be the
@@ -712,7 +706,7 @@ at 0, which is outside `INT (2..5)`. As a FUNCTION's or method's input
 it is clamped and flagged at the call, the flag's POU and line the
 caller's statement, as a block's input is; a STRING input given one
 longer than it is flagged there too, and cut as the function copies it
-in (decided 2026-11-18, florin: until then both were flagged where the
+in (decided 2026-11-18: until then both were flagged where the
 input is declared, unlike a block's input; the reference compiler clamps
 a FUNCTION's input at the call too, `__CHECK_` in the caller).
 
@@ -731,7 +725,7 @@ seen.
 ## FOR: the variable after the loop (Ed.3 7.3.3.4.2)
 
 "The value of the control variable after completion of the FOR loop is
-Implementer specific." Decided 2026-11-07 (florin), found by comparing
+Implementer specific." Decided 2026-11-07, found by comparing
 iecf's variables with matiec's on the first user's programs: **one step past the
 end** (`FOR i := 1 TO 10` leaves 11), as the standard's own examples
 assume ("terminates when the value of the variable I reaches 0"; Table
@@ -748,7 +742,7 @@ The standard has the implementer "specify the behavior in detail" when
 EN is FALSE (rule 1), leaves the outputs and the function result to the
 implementer when ENO is FALSE (rule 4), and lets the implementer specify
 another disposition of an error than ENO = FALSE (rule 3). Decided
-2026-11-07 (florin), for a function call:
+2026-11-07, for a function call:
 
 - **EN = FALSE: the call does not happen**, Ed.3's "external
   implementation" (its Example 2): the inputs are not evaluated, the
@@ -764,7 +758,7 @@ another disposition of an error than ENO = FALSE (rule 3). Decided
   instructions clear ENO on such errors. A flag raised while computing
   an argument is not the function's. CODESYS's ENO only mirrors EN.
 - **A division by zero in the function's own operation, with ENO
-  connected, is such a flag** (decided 2026-12-16, florin, replacing the
+  connected, is such a flag** (decided 2026-12-16, replacing the
   fault of 2026-11-07): the result is 0, ENO is FALSE, the task goes on;
   without ENO it faults. PLCnext's DIV: "A division by zero leads to a
   runtime exception which results in calling an Event Handler and a
@@ -779,7 +773,7 @@ another disposition of an error than ENO = FALSE (rule 3). Decided
   RUN, ENO or not; TwinCAT stops the task, its ENO only mirroring EN;
   CODESYS leaves it to the target. None stops with ENO connected.
 
-A function block call, decided 2026-11-08 (florin), the same way:
+A function block call, decided 2026-11-08, the same way:
 
 - **EN = FALSE: the block is not called**, Ed.3's Example 4: its inputs
   are neither evaluated nor set in the instance, its in-outs not bound,
@@ -796,7 +790,7 @@ A function block call, decided 2026-11-08 (florin), the same way:
 - A block that declares EN or ENO among its own parameters gets them as
   any other parameter: the body then decides (Example 1).
 
-ENO set in a POU's own body, decided 2026-11-08 (florin), after the
+ENO set in a POU's own body, decided 2026-11-08, after the
 vendors - none of which documents how the body's ENO and an error
 combine:
 
@@ -821,7 +815,7 @@ combine:
 
 ## SFC (Ed.3 6.7)
 
-Decided 2026-11-07 (florin), after CODESYS's and TwinCAT's documented
+Decided 2026-11-07, after CODESYS's and TwinCAT's documented
 processing order ("Processing order in SFC", Beckhoff InfoSys; CODESYS
 help, SFC sequence of processing):
 
@@ -850,7 +844,7 @@ help, SFC sequence of processing):
   TIME's largest.
 
 An SFC as an action's body (Ed.3 6.7.4.1; Table 56; Annex A, `Action :
-... FB_Body`), decided 2026-11-14 (florin). The text says when it runs
+... FB_Body`), decided 2026-11-14. The text says when it runs
 - an action's body is "executed continually while" the action is active
 (6.7.4.6 a) - and nothing about a reset: an initial step is active when
 the POU is initialised (6.7.2).
@@ -929,7 +923,7 @@ variable(s)" (6.6.2.1; 6.6.2.2 rules 4-6), so its calls are not pure:
 - **An array or a structure at an address, or reached through a
   reference, is given to an in-out as a copy too**, and so to an
   `ARRAY[*]`: read before the call, stored back after it, not at all if
-  the call faults (decided 2026-11-18, florin, after the vendors:
+  the call faults (decided 2026-11-18, after the vendors:
   CODESYS passes an in-out by reference, a variable at a byte address
   too, and refuses a bit one, `%MX0.1`, which must be copied by hand
   into a variable first, C0201; Siemens copies, below). The reason is
@@ -987,9 +981,9 @@ expression with array type", 7949c0b), and `NOT q =>` crashes it.
 The outputs are ANY_INT and "the Implementer specifies the provided data
 types" (NOTE 2). iecf takes any integer variable for each; a part that
 does not fit it wraps and is flagged, as any integer conversion
-(PROPOSAL.md §6.3).
+(docs/design/proposal.md §6.3).
 
-With EN and ENO (decided 2026-11-08, florin): EN FALSE leaves every
+With EN and ENO (decided 2026-11-08): EN FALSE leaves every
 output as it was, as EN FALSE leaves any statement undone here; ENO is
 FALSE when a part did not fit its output, the output's type being the
 call's choice. Vendors:
@@ -1005,7 +999,7 @@ call's choice. Vendors:
 ## CONCAT_DATE, CONCAT_TOD, CONCAT_DT: a part out of range (Ed.3 Table 36)
 
 The inputs are ANY_INT; what an impossible date or time gives is the
-implementer's. Decided 2026-11-08 (florin), after the vendors: **the
+implementer's. Decided 2026-11-08, after the vendors: **the
 type's default value, flagged** `IECF_FAULT_CONVERSION`, the task going
 on - `D#1970-01-01`, `TOD#00:00:00`, `DT#1970-01-01-00:00:00`. Out of
 range: a month not 1..12, a day not in its month (2023-02-29,
@@ -1029,7 +1023,7 @@ statement undone were rejected: no vendor documents either.
 
 The standard leaves their range and resolution to the implementer, and
 allows negative durations (6.3.4, Table 8: `T#-14ms`). Decided
-2026-11-05 (florin), after the vendors:
+2026-11-05, after the vendors:
 
 | Type | iecf | CODESYS / TwinCAT | Siemens S7-1200/1500 |
 | --- | --- | --- | --- |
@@ -1041,11 +1035,11 @@ allows negative durations (6.3.4, Table 8: `T#-14ms`). Decided
 
 TIME is signed because the standard has negative durations; the unit is
 every vendor's. A TIME result outside the range wraps and is flagged,
-as an integer's does (PROPOSAL.md §6.3).
+as an integer's does (docs/design/proposal.md §6.3).
 
 ### LDATE, LTOD and LDT
 
-Decided 2026-11-08 (florin), after the vendors:
+Decided 2026-11-08, after the vendors:
 
 - **The range is all of the signed 64 bits**: LDT from
   1677-09-21-00:12:43.145224192 to 2262-04-11-23:47:16.854775807, LDATE
@@ -1081,7 +1075,7 @@ pages). matiec has none of the L types.
 ### A duration times or divided by a number (Ed.3 Table 35)
 
 MUL_TIME and DIV_TIME take ANY_NUM; how the result becomes a TIME is
-the implementer's. Decided 2026-11-07 (florin):
+the implementer's. Decided 2026-11-07:
 
 - **By an integer: exact**, an overflow wrapped and flagged
   `IECF_FAULT_OVERFLOW`, a division toward 0 as DINT's (`T#-7ms / 2`
@@ -1090,7 +1084,7 @@ the implementer's. Decided 2026-11-07 (florin):
   milliseconds half to even**, as REAL_TO_DINT rounds: `T#1s * 2.5` is
   `T#2s500ms`, `T#3ms * 1.5` is `T#4ms`. A result outside TIME, or
   infinite or NaN, is flagged `IECF_FAULT_CONVERSION` and its statement
-  left undone, as any real made an integer (PROPOSAL.md §6.3); by 0.0 a
+  left undone, as any real made an integer (docs/design/proposal.md §6.3); by 0.0 a
   fault. An LTIME is rounded to whole nanoseconds, in LREAL's 53 bits.
 
 The vendors found keep less: Panasonic's MUL_TIME_REAL rounds the REAL
@@ -1101,7 +1095,7 @@ TIME, so its `T#10s / 3` is `3.333333333s`.
 
 ### DATE, TOD and DT at their edges
 
-Decided 2026-11-07 (florin). No vendor documents these in a primary
+Decided 2026-11-07. No vendor documents these in a primary
 source. PLCnext keeps a TOD of 24 hours or more as plain nanoseconds,
 with no error (ADD_LTOD_TIME); CODESYS's TOD is an unchecked UDINT of
 milliseconds; secondary sources say Siemens wraps.
@@ -1128,7 +1122,7 @@ milliseconds; secondary sources say Siemens wraps.
 ## STRING and WSTRING (Ed.3 6.4.2, 6.3.3)
 
 The maximum length is the implementer's. iecf follows CODESYS and
-TwinCAT, decided 2026-11-05 (florin):
+TwinCAT, decided 2026-11-05:
 
 - `STRING` is `STRING(80)`; `STRING(n)` holds up to n characters in n+1
   bytes, the last a 0 after the characters. One byte per character, read
@@ -1162,7 +1156,7 @@ list none, and give a string's character as a BYTE.
   variable is undefined". No vendor page says; RuSTy's library reads the
   string's first byte, so it gives `'$00'` with no flag. iecf gives the
   same value and flags it, as it does for any value a target cannot
-  hold (an LDT before 1970 made a DT) (decided, florin, 2026-11-09).
+  hold (an LDT before 1970 made a DT) (decided, 2026-11-09).
 - `CHAR_TO_BYTE`, `BYTE_TO_CHAR` and `CHAR_TO_WORD`, `_DWORD`, `_LWORD`
   are Table 25's binary transfers, `CHAR_TO_USINT` (Figure 11) the code;
   RuSTy has the first five and copies the byte.
@@ -1174,11 +1168,11 @@ list none, and give a string's character as a BYTE.
   there leaves the string as it is, flagged STRING_POSITION: REPLACE's
   results for a bad P (appended past the end, empty below 1) are not
   taken - a write to a character the string has not changes nothing
-  (decided, florin, 2026-11-09). Writing `'$00'` cuts the string
+  (decided, 2026-11-09). Writing `'$00'` cuts the string
   there, as `'$00'` ends any string and as CODESYS and TwinCAT do, whose
   STRING ends with a 0 byte as iecf's ("value 0 will be the end
   terminator", CODESYS forum); Siemens, which keeps the length in a
-  header byte, keeps the `'$00'` as a character inside (decided, florin,
+  header byte, keeps the `'$00'` as a character inside (decided,
   2026-11-09). CODESYS and TwinCAT count from 0 and
   give a BYTE (CODESYS's "Index access to pointers" page, TwinCAT's on
   infosys: "STRINGs are zero-based"); Siemens counts from 1 and gives a
@@ -1194,9 +1188,8 @@ STRING page says such a literal is cut instead).
 
 The standard calls three things errors and leaves their handling to the
 implementer: a negative length or position, a character position that
-does not exist, a result longer than the maximum. Decided 2026-11-06
-(florin), after the vendors: **neither stops the task; both are
-flagged** in `ctx->flag`, as an overflow is (PROPOSAL.md §6.3).
+does not exist, a result longer than the maximum. Decided 2026-11-06, after the vendors: **neither stops the task; both are
+flagged** in `ctx->flag`, as an overflow is (docs/design/proposal.md §6.3).
 
 - **Too long**: cut to fit, `IECF_FAULT_STRING_LENGTH`. Every vendor
   cuts: CODESYS's CONCAT "will be silently truncated. No error is
@@ -1232,7 +1225,7 @@ flagged** in `ctx->flag`, as an overflow is (PROPOSAL.md §6.3).
 
 ### Conversions to and from STRING
 
-The text is the implementer's. Decided 2026-11-06 (florin), after the
+The text is the implementer's. Decided 2026-11-06, after the
 vendors; where none documents a case, it says so.
 
 | To STRING | Text | Why |
@@ -1266,8 +1259,7 @@ wasm32).
 ## WCHAR and WSTRING's characters (Ed.3 6.4.2, Tables 6, 25, 27)
 
 Ed.3 Table 10 gives WCHAR 16 bits, footnote l the character set ISO/IEC
-10646, and Table 27 rows 3 and 8 name UTF-16. Decided 2026-11-10
-(florin), after the vendors:
+10646, and Table 27 rows 3 and 8 name UTF-16. Decided 2026-11-10, after the vendors:
 
 - **A WCHAR is one UTF-16 unit; a character above U+FFFF is two units
   in a WSTRING, a surrogate pair**, and LEN, the positions of Table 34
@@ -1293,7 +1285,7 @@ Ed.3 Table 10 gives WCHAR 16 bits, footnote l the character set ISO/IEC
   contradicts itself: Table 27 row 2 defines it ("The first character of
   the string is transferred; if the string is empty the target variable
   is undefined"), and Figure 11 marks WSTRING to WCHAR "-" where it marks
-  STRING to CHAR "e". iecf takes Table 27's (decided, florin,
+  STRING to CHAR "e". iecf takes Table 27's (decided,
   2026-11-10): the first unit; an empty string `"$0000"`, flagged
   CONVERSION, as STRING_TO_CHAR.
 - An untyped `"X"` of one unit is a WCHAR where a WCHAR is wanted (Table
@@ -1314,7 +1306,7 @@ Ed.3 Table 10 gives WCHAR 16 bits, footnote l the character set ISO/IEC
 ## Directly represented variables: numbering and byte order (Ed.3 6.5.5)
 
 The standard leaves the mapping of an address to memory to the
-implementer. Decided 2026-11-05 (florin), after the vendors:
+implementer. Decided 2026-11-05, after the vendors:
 
 - **The number counts bytes.** `%IX3.5` is bit 5 of byte 3, `%IW3` bytes
   3 and 4, `%MD48` bytes 48 to 51; `%MW0` and `%MW1` overlap. As Beckhoff
@@ -1327,13 +1319,13 @@ implementer. Decided 2026-11-05 (florin), after the vendors:
   area, byte 1 bit 1 (Ed.3 Table 16, 4a, 4b, 9 show `%IX1` and `%I1`
   and leave the mapping open). None of CODESYS, TwinCAT and Siemens
   takes the form; this is the reading that needs no hardware topology.
-  Decided 2026-11-13 (florin).
+  Decided 2026-11-13.
 - **A hierarchical address is the platform's to place** (Ed.3 6.5.5.2:
   "Implementer specific", the number of levels too): any number of
   levels, each address resolved once, as the program starts, by the
   platform's `iecf_address`, which knows the bus, rack and module
   layout; one it has not faults the start (docs/c-output.md §4).
-  Decided 2026-11-13 (florin: iecf does all it can, not only what one
+  Decided 2026-11-13 (iecf does all it can, not only what one
   platform needs). A bit address of two levels stays a byte and a bit,
   as every vendor reads `%QX7.5`; `%QX0.8` is no bit (E0022).
 
@@ -1344,8 +1336,7 @@ location and does not need to be of equal or bigger size than the given
 direct representation, i.e. empty memory or overlapping is permitted";
 its own examples put a REAL at `%IB12`. CODESYS writes "The data type
 should match the size prefix", and puts a BOOL at `%QW0` in its own
-example; its pages say nothing of a mismatch. Decided 2026-11-08
-(florin):
+example; its pages say nothing of a mismatch. Decided 2026-11-08:
 
 - **A variable starts at its address and takes its own type's size**
   from there, little-endian: BOOL a bit; BYTE, SINT, USINT 1 byte; WORD,
@@ -1368,8 +1359,7 @@ natural alignment by default (pack mode 4 or 8, "depending on the
 device description"), and `{attribute 'pack_mode' := '1'}` packs it with
 "no memory gaps"; a BOOL in a structure takes a byte ("BOOL types, which
 reserve 8 bits each"), bits are packed only in their own BIT type, which
-an array may not hold; a STRING(n) is n + 1 bytes. Decided 2026-11-08
-(florin):
+an array may not hold; a STRING(n) is n + 1 bytes. Decided 2026-11-08:
 
 - **No gaps**: from its address, an array's elements and a structure's
   fields back to back, in order, each its own size, as CODESYS's
@@ -1409,7 +1399,7 @@ member" its size, a variable initialised by one member; PLCnext plans
 relative addressing of structure elements through UNION types too; the
 reference compiler (Ed.2) has neither. So iecf follows its own rules
 for an address (above), the same on every host; implemented 2026-11-13,
-decided 2026-11-18 (florin):
+decided 2026-11-18:
 
 - **The structure is its bytes**, n of them, n its last component's
   last byte plus one: in C memory (`uint8_t b[n]`) as at an address,
@@ -1437,8 +1427,7 @@ decided 2026-11-18 (florin):
   there), a relative location outside a structure (E0022).
 - **STRUCT OVERLAP without relative locations is refused** (E0034):
   nothing says which components share which bytes. Placing each at
-  `%B0` gives what a CODESYS or TwinCAT UNION is. Decided 2026-11-13
-  (florin): refused for now; a CODESYS-like UNION may come later as an
+  `%B0` gives what a CODESYS or TwinCAT UNION is. Decided 2026-11-13: refused for now; a CODESYS-like UNION may come later as an
   extension, proposed in docs/extensions.md.
 
 ## A bit string to BOOL (Ed.3 Figure 11, Table 25)
@@ -1446,7 +1435,7 @@ decided 2026-11-18 (florin):
 Figure 11 defines no conversion from BYTE, WORD, DWORD or LWORD to BOOL;
 Table 25 lists them as "Binary transfer of the rightmost bit into the
 target". CODESYS and TwinCAT accept them and give TRUE for any value but
-0. Decided 2026-11-08 (florin, PROPOSAL.md §6.8): as CODESYS and
+0. Decided 2026-11-08 (docs/design/proposal.md §6.8): as CODESYS and
 TwinCAT, and an extension, off by default as every extension is
 (`bit-string-to-bool`, [extensions](extensions.md)); without it, E0013.
 
@@ -1470,14 +1459,14 @@ ENO is FALSE when there is one ([EN and ENO](#en-and-eno-ed3-6615)):
 
 A constant expression that would be flagged has no value (E0032, E0020).
 Not BCD giving 0, more digits and a negative number every nibble F,
-all flagged: decided 2026-11-17 (florin). A value beyond the integer
+all flagged: decided 2026-11-17. A value beyond the integer
 type keeping its low bits is iecf's rule for every integer conversion.
 Ed.2's `INT_TO_BCD`, `UINT_TO_BCD` and the rest, which name no bit
 string (Ed.3's own ST example in 6.6.2.5.2 still writes one), are E0010
 with a message naming Ed.3's `INT_TO_BCD_WORD`: the reference compiler
 takes the unsigned ones with the result's type from where the call
 stands, CODESYS's Util `INT_TO_BCD` gives a BYTE, so there is no one
-result type to follow (decided 2026-11-17, florin).
+result type to follow (decided 2026-11-17).
 
 Vendors do not agree on what is not BCD. The reference compiler (matiec)
 gives 0 with ENO FALSE, and keeps the low digits of a number too large;
@@ -1529,8 +1518,8 @@ too. With `--extension endian-dates` it converts those seven as well -
 their bytes as iecf holds them (TIME ms, LTIME ns, DATE and DT s, TOD
 ms, the long ones ns), so a reversed value is another of the type, not
 a defined one ([extensions](extensions.md#endian-dates-to_big_endian-and-its-kin-reverse-ltime-and-the-dates-too)).
-Decided 2026-11-17 (florin) as the default, after PLCnext and logi.CAD
-3; made the extension 2026-11-18 (florin), Ed.3's text speaking. An instance of a function
+Decided 2026-11-17 as the default, after PLCnext and logi.CAD
+3; made the extension 2026-11-18, Ed.3's text speaking. An instance of a function
 block is not a data type's value, and is refused (E0014); in a
 structure it is copied as it is, as an assignment copies one ("Other
 data types are not converted but may be contained in the structures to
@@ -1539,8 +1528,7 @@ copy's own, so the input's address is never written. An `ARRAY[*]` is
 converted where it is stored, into an `ARRAY[*]`; as a value given to a
 FUNCTION's `ARRAY[*]` input it is E0009, a copy of a size the run
 decides having no storage: iecf's C has none (no variable-length array
-on a task's stack, no allocation; docs/c-output.md §1). Done 2026-11-17
-(florin: "do the three remaining E0009 corners").
+on a task's stack, no allocation; docs/c-output.md §1). Done 2026-11-17.
 
 Vendors: the two that have Ed.3's functions both go beyond its list.
 PLCnext's `TO_BIG_ENDIAN` takes ANY_INT, ANY_BIT, ANY_REAL and
@@ -1563,7 +1551,7 @@ Ed.3 defines IS_VALID for REAL and LREAL, FALSE for an infinity or a
 NaN, and lets an implementer support more types. iecf does not: every
 other elementary value is valid by its type, and a subrange's value is
 held in range ([A subrange clamps](#a-subrange-clamps-a-value-outside-it-and-flags-it-ed3-6444)).
-IS_VALID of an INT is E0014. Decided 2026-11-17 (florin).
+IS_VALID of an INT is E0014. Decided 2026-11-17.
 
 Vendors test reals alone: logi.CAD 3's IS_VALID takes REAL and LREAL;
 CODESYS has `IsRealNaN`, `IsRealNumber` and the rest (FloatingPointUtils),
@@ -1585,7 +1573,7 @@ and methods to the caller or assign them to global variables", and
 warns ("invalid assignment target") when a reference is taken to an
 input. The reference compiler accepts REF_TO with its `-r` option and
 dereferences a raw C pointer. Siemens' pages were not reached. Decided
-2026-11-08 (florin):
+2026-11-08:
 
 - **A NULL reference dereferenced is a fault**, `IECF_FAULT_NULL`, as an
   index out of range is: the statement stores nothing and the task
@@ -1603,7 +1591,7 @@ dereferences a raw C pointer. Siemens' pages were not reached. Decided
 - **A RETAIN reference is kept as it is and warned of** (W0006), and
   so is a retained structure, array or function block instance that
   holds one: it is valid after a restart only while what it references
-  is where it was. Decided 2026-11-13 (florin), after CODESYS and
+  is where it was. Decided 2026-11-13, after CODESYS and
   TwinCAT, which allow a pointer in retained memory and leave it to the
   programmer; until then an error. A reference at an address is an
   error (E0027), and, as Ed.3 says, a reference as a VAR_IN_OUT.
@@ -1628,7 +1616,7 @@ dereferences a raw C pointer. Siemens' pages were not reached. Decided
 
 ### Interfaces kept and connected (Ed.3 6.6.6.5)
 
-Decided 2026-11-11 (florin), after the vendors:
+Decided 2026-11-11, after the vendors:
 
 - **A RETAIN interface is an error** (E0027), as a RETAIN reference is,
   and so is a retained structure, array or block instance that holds
@@ -1656,7 +1644,7 @@ Sources: [CODESYS, interfaces](https://content.helpme-codesys.com/en/CODESYS%20D
 ## Array bounds and ARRAY[*] (Ed.3 6.4.4.5, 6.5.3)
 
 Chosen 2026-11-11, after the vendors, where Ed.3 leaves it open;
-decided 2026-11-18 (florin), after the vendors again:
+decided 2026-11-18, after the vendors again:
 
 - **A constant in a bound** is a POU's own `VAR CONSTANT`, or a
   `VAR_GLOBAL CONSTANT` through its `VAR_EXTERNAL CONSTANT` (Ed.3
@@ -1677,8 +1665,7 @@ decided 2026-11-18 (florin), after the vendors again:
   blocks"), and where CODESYS and TwinCAT allow it ("only allowed in
   VAR_IN_OUT", Beckhoff).
 - **`ARRAY[*]` is also a FUNCTION's or method's input or output, the
-  caller's array itself and not a copy** (decided 2026-11-11, florin:
-  "the Siemens way"). Ed.3 allows the declaration and says nothing of
+  caller's array itself and not a copy** (decided 2026-11-11). Ed.3 allows the declaration and says nothing of
   how it is passed. Siemens' Programming Guideline for S7-1200/S7-1500
   (V1.5, Table 3-5, "Overview for transfer of parameters") has an FC's
   Input, Output and InOut of a structured data type all passed as
@@ -1694,7 +1681,7 @@ decided 2026-11-18 (florin), after the vendors again:
   declaration subsections. In function blocks (FB) you can declare
   ARRAY[*] only as an in-out parameter in the "InOut" section."
 - **A constant expression in an initial value is worked out by the
-  compiler** (2026-11-11; decided 2026-11-18, florin, after the
+  compiler** (2026-11-11; decided 2026-11-18, after the
   vendors; the reference compiler, Ed.2, takes only a literal there),
   with the
   constants a bound names; a method also names its type's and its
@@ -1716,7 +1703,7 @@ decided 2026-11-18 (florin), after the vendors again:
   C0001, "Constant ... too large for type", is said of a literal
   (`INT#123456`). Checked 2026-11-18.
 - **A function of strings or dates of constants in an initial value is
-  worked out by the compiler too** (decided 2026-11-13, florin; the
+  worked out by the compiler too** (decided 2026-11-13; the
   standard's constant expression is "literals, constant variables,
   enumerated values and operators", and names no function; CODESYS and
   TwinCAT take "any valid ST expression" there for a variable, the
@@ -1743,7 +1730,7 @@ decided 2026-11-18 (florin), after the vendors again:
   last place of where the conversion changes - k + 0.5 for rounding, a
   whole number for truncating. So the compiler works it out, and there
   it is E0032: `REAL_TO_INT(SQRT(2.25))` is 1.5 and rounds to 2 or 1
-  by the last digit (2026-11-13; decided 2026-11-18, florin: CODESYS
+  by the last digit (2026-11-13; decided 2026-11-18: CODESYS
   and TwinCAT compute a constant as they compile without saying with
   what mathematics, and the reference compiler takes no expression
   there; SQRT is exact on IEEE hardware, but a platform may give its own
@@ -1751,7 +1738,7 @@ decided 2026-11-18 (florin), after the vendors again:
   divisor within 1e-30 of zero by such mathematics is E0032 the same.
 - **A standard function of constants in an initial value is worked out
   too, and a variable there is refused** (2026-11-12; decided
-  2026-11-18, florin, after the vendors: as Ed.3's grammar has it, a
+  2026-11-18, after the vendors: as Ed.3's grammar has it, a
   variable taken only by an extension). Those whose result is exact - `ABS`, `MIN`, `MAX`,
   `LIMIT`, `SEL`, `MUX`, the shifts, the conversions between numbers, a
   duration times a number - are worked out as the operators are, what
@@ -1770,11 +1757,10 @@ decided 2026-11-18 (florin), after the vendors again:
   "notice the order!"), and TwinCAT's help says the same; for a
   CONSTANT's, both say "Inputs or function calls cannot be specified".
   The extension initial-expressions takes it as they do, worked out as
-  the variable is set up, in the order declared (florin: "perfect
-  candidate for extension";
-  [Extensions](extensions.md#initial-expressions-a-variables-initial-value-names-variables-and-calls-functions-as-codesyss-and-twincats-do)).
+  the variable is set up, in the order declared
+  ([Extensions](extensions.md#initial-expressions-a-variables-initial-value-names-variables-and-calls-functions-as-codesyss-and-twincats-do)).
 - **A part of a constant array or structure is a constant** in an
-  initial value (2026-11-12; decided 2026-11-18, florin, after the
+  initial value (2026-11-12; decided 2026-11-18, after the
   vendors: kept): `KA[2]`,
   `KP.x`, the index a constant expression. Ed.3's grammar does not say
   whether a constant's element is a constant expression. CODESYS and
@@ -1787,7 +1773,7 @@ decided 2026-11-18 (florin), after the vendors again:
   outside the array is E0032, where the run would fault.
 - **A whole `ARRAY[*]` is assigned from another or from an array of
   fixed bounds; never to an array of fixed bounds** (2026-11-11;
-  decided 2026-11-18, florin, after the vendors). Ed.3 says nothing of
+  decided 2026-11-18, after the vendors). Ed.3 says nothing of
   it. Siemens: "The
   assignment of ARRAY[*] to ARRAY[*] is permitted if the number of
   dimensions and the data type match", "The assignment of an ARRAY with
@@ -1809,7 +1795,7 @@ decided 2026-11-18 (florin), after the vendors again:
   (docs/extensions.md), not built.
 - **An array indexed in fewer dimensions than it has** is the array of
   the others: `A2[2]` of an `ARRAY [1..20, -2..2]` is an `ARRAY [-2..2]`
-  (decided 2026-11-11, florin). Ed.3's Example 2 writes `SUM(A2[2])`;
+  (decided 2026-11-11). Ed.3's Example 2 writes `SUM(A2[2])`;
   no rule of 6.4.4.5 states it, and CODESYS, which has both this form
   and the array of arrays ("an alternative syntax for multidimensional
   arrays"), documents a row of neither. iecf takes the example as the
@@ -1836,7 +1822,7 @@ Sources: [CODESYS, ARRAY](https://content.helpme-codesys.com/en/CODESYS%20Develo
 
 ## Function block instances as values (Ed.3 6.6.1.4, 6.6.3.4, Table 72)
 
-Chosen 2026-11-11, after the vendors; decided 2026-11-18 (florin),
+Chosen 2026-11-11, after the vendors; decided 2026-11-18,
 after the vendors again. The reference compiler crashes on the first
 two (iec2c, a segmentation fault) and refuses the third.
 They are for a plain function block; an instance of a class or of a
@@ -1883,7 +1869,7 @@ Sources: [CODESYS, SA0014](https://content.helpme-codesys.com/en/CODESYS%20Stati
 ## Enumerations and named values (Ed.3 6.4.4.2, 6.4.4.3)
 
 Chosen 2026-11-11, after the vendors, where Ed.3 leaves it open;
-decided 2026-11-18 (florin), after the vendors again:
+decided 2026-11-18, after the vendors again:
 
 - **A named value not given a number** is one more than the value
   before it, the first 0. Ed.3's grammar lets the number be left out
@@ -1895,7 +1881,7 @@ decided 2026-11-18 (florin), after the vendors again:
   1".
 - **The base type** is an integer or a bit string type but BOOL, as
   CODESYS lists them (INT to ULINT, BYTE to LWORD). With none named it
-  is INT, as CODESYS and TwinCAT take it (decided 2026-11-11, florin;
+  is INT, as CODESYS and TwinCAT take it (decided 2026-11-11;
   it was DINT before, for no reason but being iecf's first choice), for
   an enumeration and for a type with named values alike. A value an INT
   cannot hold is E0020, and needs the type named: `DINT (far :=
@@ -1906,8 +1892,8 @@ decided 2026-11-18 (florin), after the vendors again:
   codesys-enums; PLCnext takes ANY_INT, INT by default.
 - **A name two types share is not unique**, whatever numbers they give
   it: E0010 where it is used bare (Ed.3 6.4.4.3's example: `Red`, 1 in
-  two INT types, "Error because Red is not unique"; decided 2026-11-18,
-  florin - until then iecf took one both gave the same number and base
+  two INT types, "Error because Red is not unique"; decided 2026-11-18
+  - until then iecf took one both gave the same number and base
   type). One declared in place has no type's name to write before `#`:
   its values take names no other type has, or the type is declared with
   TYPE. CODESYS and TwinCAT declare an enumeration only as a type and
@@ -1931,7 +1917,7 @@ Sources: [CODESYS, enumerations](https://content.helpme-codesys.com/en/CODESYS%2
 
 ## Namespaces (Ed.3 6.9)
 
-Decided 2026-11-09 (florin), each against the vendors in
+Decided 2026-11-09, each against the vendors in
 [the proposal](design/namespaces.md) §2: Siemens TIA Portal V21 and
 PLCnext Engineer, the two that put namespaces in programs, write the
 global namespace `_.`; CODESYS and TwinCAT have only a library's

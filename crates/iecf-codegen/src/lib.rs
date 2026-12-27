@@ -1,6 +1,6 @@
 //! iecf's C: a checked project in, the files of docs/c-output.md out.
 //!
-//! Built in slices (PROPOSAL.md §5 step 2), each turning on harness cases.
+//! Built in slices (docs/design/proposal.md §5 step 2), each turning on harness cases.
 //! What a slice does not cover yet is E0009 at the construct, never C
 //! that means something else. Covered: one CONFIGURATION, its tasks and
 //! PROGRAM instances; variables of the integer, bit-string, BOOL, real,
@@ -90,7 +90,7 @@ pub fn generate_with(
     }
     // Each CONFIGURATION is a controller of its own (Ed.3 6.8.1): its own
     // files, each from a generator of its own; the runtime header once
-    // (decided 2026-11-13, florin; docs/c-output.md §2). A POU two of
+    // (decided 2026-11-13; docs/c-output.md §2). A POU two of
     // them use and iecf cannot write is reported once.
     let mut files: Vec<(String, String)> = Vec::new();
     let mut diags: Vec<Diagnostic> = Vec::new();
@@ -714,7 +714,7 @@ impl<'a> Gen<'a> {
         }
         // A VAR_GLOBAL list outside any CONFIGURATION, as CODESYS writes
         // one (the grammar's POU_Decl has Global_Var_Decls there; decided
-        // 2026-11-13, florin): each configuration has its own of each
+        // 2026-11-13): each configuration has its own of each
         // variable, under `config::TOP`, but one its own global of the
         // name hides everywhere in it.
         let own_names: std::collections::HashSet<String> = config
@@ -3033,7 +3033,7 @@ impl<'a> Gen<'a> {
                         }
                         continue;
                     }
-                    // An instance, passed by its address (OO.md D11).
+                    // An instance, passed by its address (docs/design/objects.md D11).
                     Decl::Block(k) if b.kind == VarKind::InOut => {
                         for n in &d.names {
                             let name = n.text.to_ascii_uppercase();
@@ -3522,7 +3522,7 @@ impl Gen<'_> {
         // R_EDGE and F_EDGE inputs: their triggers' calls, and names.
         let mut edge_lines = String::new();
         let mut edged: Vec<String> = Vec::new();
-        // The instance knows its type, for the whole run (OO.md §4): a
+        // The instance knows its type, for the whole run (docs/design/objects.md §4): a
         // pointer first in the structure of a hierarchy's root.
         if self.carries_type(key) && base.is_none() {
             let _ = writeln!(fields, "    const iecf_otype_t *type;");

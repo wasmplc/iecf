@@ -11,7 +11,7 @@
    Tick 2, k FALSE: qb 3 (dm); o := a, go gl again.
    Tick 3: qb 2.
    reference-skip: INTERFACE and CLASS are Ed.3's, and the reference
-   compiler's program connections do not compile (PROPOSAL.md §1b). *)
+   compiler's program connections do not compile (docs/design/proposal.md §1b). *)
 INTERFACE ROOM
   METHOD NAME : SINT
   END_METHOD

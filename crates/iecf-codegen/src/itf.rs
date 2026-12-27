@@ -1,4 +1,4 @@
-//! Interfaces (OO.md step C, Ed.3 6.6.6).
+//! Interfaces (docs/design/objects.md step C, Ed.3 6.6.6).
 //!
 //! A variable of an INTERFACE is runtime/iecf.h's `iecf_itf_t`: the
 //! instance it references, `self`, and that instance's type's table for
@@ -21,7 +21,7 @@
 //!
 //! A method called through an interface is called through its table,
 //! the interface checked first: NULL is a fault, the call not made, the
-//! statement stopped (OO.md D8). An interface is never in the process
+//! statement stopped (docs/design/objects.md D8). An interface is never in the process
 //! image nor in the symbol table.
 
 use crate::expr::strip_paren;
@@ -39,7 +39,7 @@ use std::fmt::Write as _;
 
 impl Gen<'_> {
     /// Whether instances of `key` carry their type: it has a base or a
-    /// derived type, or implements an interface (OO.md §4).
+    /// derived type, or implements an interface (docs/design/objects.md §4).
     pub(crate) fn carries_type(&self, key: &str) -> bool {
         self.in_hierarchy(key) || !self.types.implemented(key).is_empty()
     }

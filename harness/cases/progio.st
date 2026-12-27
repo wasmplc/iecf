@@ -3,7 +3,7 @@
    writes the global itself, through its in-out. Two instances on one
    task add 1 and 10 to `shared` each tick, a third program copies it to
    %MW0; `other` is never touched. The reference compiler cannot compile
-   program connections (PROPOSAL.md §1b): iecf only, a hand-checked
+   program connections (docs/design/proposal.md §1b): iecf only, a hand-checked
    trace. *)
 PROGRAM bump
 VAR_INPUT amount : INT; END_VAR

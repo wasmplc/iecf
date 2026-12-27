@@ -6,7 +6,7 @@
  *
  * VAR blocks are deliberately split (FB instance declarations separate
  * from the AT-located one): mixing them in one VAR block is refused
- * (PROPOSAL.md §1e).
+ * (docs/design/proposal.md §1e).
  *)
 PROGRAM main
 VAR

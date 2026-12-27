@@ -1092,7 +1092,7 @@ impl<'a> Gen<'a> {
                         }
                         // A constant expression: Table 34's functions
                         // of literals and constants, worked out here
-                        // (consts.rs; decided 2026-11-13, florin).
+                        // (consts.rs; decided 2026-11-13).
                         _ => {
                             self.fold_bad = None;
                             match self.fold_string(x, 0) {

@@ -107,7 +107,7 @@ on this text` and `iecf.js` starts a new instance of it, so the next
 check is answered.
 
 `iecf.version` is what `iecf --version` says: the version and the
-commit both were built from, `0.0.1+3f2a9c1d0b7e` (`.dirty.` and a hash
+commit both were built from, `0.1.0+3f2a9c1d0b7e` (`.dirty.` and a hash
 of the changes not committed, if any). A platform that checks in the
 browser and builds on its server compares the two, and trusts the
 browser's diagnostics only when they are one iecf.

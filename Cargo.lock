@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "iecf-cli"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "iecf-diagnostics",
  "iecf-driver",
@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "iecf-codegen"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "iecf-diagnostics",
  "iecf-sema",
@@ -22,11 +22,11 @@ dependencies = [
 
 [[package]]
 name = "iecf-diagnostics"
-version = "0.0.1"
+version = "0.1.0"
 
 [[package]]
 name = "iecf-driver"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "iecf-codegen",
  "iecf-diagnostics",
@@ -36,14 +36,14 @@ dependencies = [
 
 [[package]]
 name = "iecf-harness"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "iecf-driver",
 ]
 
 [[package]]
 name = "iecf-sema"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "iecf-diagnostics",
  "iecf-syntax",
@@ -51,7 +51,7 @@ dependencies = [
 
 [[package]]
 name = "iecf-syntax"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "iecf-diagnostics",
 ]

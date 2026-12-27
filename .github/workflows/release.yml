@@ -1,0 +1,86 @@
+# A release: a tag v<version> pushed builds the compiler for Linux and
+# publishes it (CONTRIBUTING.md, "A release").
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ready:
+    # The tag is the version the sources say, with its section in the
+    # changelog, and CI has passed on the commit.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag, Cargo.toml and CHANGELOG.md say one version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -qx "version = \"$version\"" Cargo.toml || { echo "Cargo.toml is not at $version"; exit 1; }
+          tools/changes-of.sh "$version"
+      - name: CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 80); do
+            state="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --limit 1 \
+              --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"')"
+            case "$state" in
+              "completed success") exit 0 ;;
+              completed*) echo "ci: $state"; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "ci has not finished on $GITHUB_SHA: is the commit on main?"
+          exit 1
+
+  build:
+    # Each on a machine of its own kind, so what is published has been run.
+    # musl: one file that asks nothing of the system it runs on.
+    needs: ready
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal -t ${{ matrix.arch }}-unknown-linux-musl
+          rustup default stable
+      - run: tools/package.sh ${{ matrix.arch }}-unknown-linux-musl dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          tools/changes-of.sh "$version" > "$RUNNER_TEMP/notes.md"
+          cd dist
+          sha256sum *.tar.gz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "iecf $version" --notes-file "$RUNNER_TEMP/notes.md" *.tar.gz SHA256SUMS

@@ -2,3 +2,4 @@
 # per copy; they are kept locally for reading, never committed.
 /docs/*.pdf
 /target
+/dist

@@ -11,7 +11,7 @@ choices](dependencies.md) (clause 5 d) and [Diagnostics](errors.md)
 | | |
 |---|---|
 | Implementer | the iecf project, <https://github.com/wasmplc/iecf> |
-| Product | iecf 0.0.1, a compiler of IEC 61131-3 text to portable C ([The C output](c-output.md)) |
+| Product | iecf 0.1.0, a compiler of IEC 61131-3 text to portable C ([The C output](c-output.md)) |
 | Controller type | any whose C compiler takes C99 or later; the platform runs the C, schedules its tasks and owns its I/O |
 | Standard | IEC 61131-3:2013 (Ed.3) |
 | Date | 2026-11-18 |
